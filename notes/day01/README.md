@@ -1,4 +1,4 @@
-# Day 1：数据类型（进行中）
+# Day 1：数据类型（已完成）
 
 ## 今日范围（固定 28 天计划）
 
@@ -92,7 +92,33 @@ Time: 2000 ps
 
 本次仿真运行成功，输出与代码逻辑一致。用户完成随堂测试 5/5，并正确推理：把 `pop_front()` 改为 `pop_back()` 后会取出 CC，剩余 AA、BB。
 
-**尚未完成：** 用户还需亲自修改代码为 `pop_back()`，重新编译运行并提交实际输出。当前不能仅凭 `./simv` 的运行截图认定修改后的代码已实测，也不能将 Day 1 标记完成。
+### pop_back 修改后的实测结果（2026-12-07）
+
+用户将 `pop_front()` 修改为 `pop_back()` 后，运行更新后的仿真程序，实际截图输出：
+
+```text
+queue size before pop = 3
+pop_back = cc
+queue size after pop = 2
+copied dynamic_array[0] = aa
+copied dynamic_array[1] = bb
+===== Simulation finished =====
+$finish at simulation time 2000
+Time: 2000 ps
+```
+
+这证明从队尾取出 CC，剩余 AA、BB，并成功复制到动态数组。仿真正常结束。
+
+## 今日完成标准
+
+- 能说明 `logic` 与 `wire` 的对象/驱动差异；
+- 能区分 packed vector、固定大小数组、动态数组；
+- 能使用队列的 push/pop 操作，并区分 `pop_front()` 与 `pop_back()`；
+- 能使用关联数组按键读写并检查键是否存在；
+- 在虚拟机使用 VCS 成功运行实验；
+- 随堂测试 5/5，完成修改代码后的 `pop_back()` 实测。
+
+**Day 1 已完成。下一讲按正式 28 天计划进入 Day 2：面向对象基础（class、new、句柄、构造函数）。**
 
 ## 今日完成标准
 
