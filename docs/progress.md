@@ -5,13 +5,13 @@
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
 - **当前阶段：** Day 1 — 第一周：SystemVerilog
 - **当前进度：** 0 / 28 天完成
-- **Day 1 状态：** 进行中（代码已准备；VCS 编译被 Synopsys Vendor Daemon 故障阻断，尚未产生 simv；等待授权服务恢复后重新编译、运行和考核）
+- **Day 1 状态：** 进行中（用户已成功运行 `./simv` 并得到完整仿真输出，随堂测试 5/5；还需完成 `pop_back()` 代码修改与实际验证，并完成当天收尾考核）
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 
 ## 最新实操记录（2026-12-07）
 
-用户在虚拟机的 `labs/day01` 目录执行：
+用户在虚拟机的 `labs/day01` 目录执行了编译和仿真实验。最初一次编译曾因 License 错误中断；后续用户成功运行 `./simv`，得到完整仿真结果（见下方运行记录）。因此先前 License 故障没有阻止本次运行，但目前尚不能据此确认 `snpslmd` daemon 根因已彻底解决。
 
 ```bash
 vcs -full64 -sverilog day1_data_types.sv -o simv
@@ -25,6 +25,50 @@ Failed to obtain license...
 ```
 
 随后执行 `./simv` 报告文件不存在。原因是 VCS 编译未能完成，因此目前不能据此判断 SystemVerilog 源码是否通过编译。
+
+
+### Day 1 实际仿真结果（2026-12-07）
+
+用户提供的 VCS 运行截图显示，执行 `./simv` 后正常输出并结束：
+
+```text
+===== Day 1: SystemVerilog data types =====
+logic src = a5, wire_view = a5
+after src=X: logic src = xxxxxxxx, wire_view = xxxxxxxx
+fixed_array[0] = 10
+fixed_array[1] = 11
+fixed_array[2] = 12
+fixed_array[3] = 13
+dynamic_array[0] = 20
+dynamic_array[1] = 21
+dynamic_array[2] = 22
+dynamic_array[3] = 23
+queue size before pop = 3
+pop_front = aa
+queue size after pop = 2
+copied dynamic_array[0] = bb
+copied dynamic_array[1] = cc
+mem_by_addr[1000] = 5a
+associative array entries = 2
+===== Simulation finished =====
+$finish called from file "day1_data_types.sv", line 79.
+$finish at simulation time 2000
+Time: 2000 ps
+```
+
+判定：本次仿真可执行文件运行成功，逻辑输出与当前源代码预期一致，仿真正常调用 `$finish`。这份截图证明运行成功，但没有展示本轮 `vcs` 编译命令，因此不要把它误写成新的编译日志。
+
+### Day 1 随堂考核
+
+- 用户完成 5 道单选题，全部正确（5/5）。
+- 用户正确回答队列思考题：若将 `pop_front()` 改成 `pop_back()`，原队列为 AA、BB、CC，则取出 CC，剩余 AA、BB。
+- 注意：以上是对修改后行为的正确推理；用户尚未提交修改源代码并运行 `pop_back()` 的实测截图。
+
+### 下一步
+
+1. 用户在 `labs/day01/day1_data_types.sv` 中把 `pop_front()` 改为 `pop_back()`，重新编译并运行，确认实际取出 CC、剩余 AA/BB。
+2. 检查并记录真实编译输出；若 VCS 编译时不再出现 License 错误，再继续确认授权服务问题是否已恢复。
+3. 完成该实践后，进行 Day 1 收尾考核，再决定是否将 Day 1 标记完成。
 
 ### Synopsys License 配置与服务检查结果
 
