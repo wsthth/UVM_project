@@ -63,7 +63,36 @@ vcs -full64 -sverilog day1_data_types.sv -o simv
 ./simv
 ```
 
-当前状态：**待用户在虚拟机实际运行并提交终端结果；未声称仿真通过。**
+### 实际运行记录（2026-12-07）
+
+用户在虚拟机执行 `./simv`，成功得到以下关键输出：
+
+```text
+logic src = a5, wire_view = a5
+after src=X: logic src = xxxxxxxx, wire_view = xxxxxxxx
+fixed_array[0] = 10
+fixed_array[1] = 11
+fixed_array[2] = 12
+fixed_array[3] = 13
+dynamic_array[0] = 20
+dynamic_array[1] = 21
+dynamic_array[2] = 22
+dynamic_array[3] = 23
+queue size before pop = 3
+pop_front = aa
+queue size after pop = 2
+copied dynamic_array[0] = bb
+copied dynamic_array[1] = cc
+mem_by_addr[1000] = 5a
+associative array entries = 2
+===== Simulation finished =====
+$finish called
+Time: 2000 ps
+```
+
+本次仿真运行成功，输出与代码逻辑一致。用户完成随堂测试 5/5，并正确推理：把 `pop_front()` 改为 `pop_back()` 后会取出 CC，剩余 AA、BB。
+
+**尚未完成：** 用户还需亲自修改代码为 `pop_back()`，重新编译运行并提交实际输出。当前不能仅凭 `./simv` 的运行截图认定修改后的代码已实测，也不能将 Day 1 标记完成。
 
 ## 今日完成标准
 
