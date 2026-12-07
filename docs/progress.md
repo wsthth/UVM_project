@@ -5,8 +5,10 @@
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
 - **当前阶段：** Day 1 — 第一周：SystemVerilog
 - **当前进度：** 0 / 28 天完成
-- **Day 1 状态：** 未完成
-- **说明：** 此前对 bit、logic、数组等内容的临时讲解不计为 Day 1 完成；正式 Day 1 必须按照正式计划覆盖 logic、wire、数组、队列、关联数组，并完成练习、EDA 实践和考核。
+- **Day 1 状态：** 进行中（代码已准备；等待用户在虚拟机完成 VCS 实际编译、运行和考核）
+- **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
+- **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
+- **说明：** 此前临时讲解不计入完成；Day 1 必须覆盖 logic、wire、数组、队列、关联数组，并完成练习、EDA 实践和考核。
 
 ## Day 0：环境准备记录
 
@@ -35,8 +37,8 @@ git branch --show-current
 
 | 工具 | 截图中确认的路径/版本 | 状态 |
 |---|---|---|
-| Synopsys VCS | `/home/synopsys/vcs-mx/2018.09-1/bin/vcs`；VCS MX 2018.09-1 | 已找到；尚未记录本项目的实际编译/仿真结果 |
-| Synopsys Verdi | `/home/synopsys/verdi/Verdi_0.2018.09-SP2/bin/verdi`；Verdi 2018.09 SP2 | 已找到；尚未记录本项目的实际波形调试结果 |
+| VCS | `/home/synopsys/vcs-mx/2018.09-1/bin/vcs`；VCS MX 2018.09-1 | 已找到；尚未记录本项目的实际编译/仿真结果 |
+| Verdi | `/home/synopsys/verdi/Verdi_0.2018.09-SP2/bin/verdi`；Verdi 2018.09 SP2 | 已找到；尚未记录本项目的实际波形调试结果 |
 | QuestaSim | `/home/mentor/questasim/linux_x86_64/vsim` | 已找到 |
 
 ### 尚待核实
@@ -47,10 +49,9 @@ git branch --show-current
 
 ## 下一步
 
-1. 在虚拟机本地仓库执行 `git pull origin main`，同步本次新增的计划与进度文件。
-2. 继续完成 Day 0 的 UVM 库和 License 环境核查。
-3. 按 [28 天正式学习计划](study-plan.md) 开始 Day 1。
-4. Day 1 完成代码练习、VCS 实际仿真、必要的 Verdi 检查和考核后，再将状态更新为完成。
+1. 在虚拟机本地仓库执行 `git pull origin main`，同步本次新增的计划、笔记和实验代码。
+2. 运行 `labs/day01/day1_data_types.sv`，保存真实编译与仿真结果。
+3. 完成 Day 1 考核后，再将状态更新为完成。
 
 ## 每日归档要求
 
