@@ -3,15 +3,19 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 3 — 第一周：SystemVerilog
-- **当前进度：** 2 / 28 天完成
+- **当前阶段：** Day 4 — 第一周：SystemVerilog
+- **当前进度：** 3 / 28 天完成
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
-- **下一讲：** Day 3 — 面向对象进阶：继承、多态、virtual、深浅拷贝
+- **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
+- **下一讲：** Day 4 — 随机化机制：rand、randc、constraint、randomize
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
 - **Day 2 实验代码：** [labs/day02/day2_class_handle.sv](../labs/day02/day2_class_handle.sv)
+- **Day 3 笔记：** [notes/day03/README.md](../notes/day03/README.md)
+- **Day 3 继承与多态实验：** [labs/day03/day3_inheritance_polymorphism.sv](../labs/day03/day3_inheritance_polymorphism.sv)
+- **Day 3 深浅拷贝实验：** [labs/day03/day3_copy.sv](../labs/day03/day3_copy.sv)
 
 ## Day 2 实操与考核记录（2026-12-07）
 
