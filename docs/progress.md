@@ -33,8 +33,8 @@ Failed to obtain license...
 - `SNPSLMD_LICENSE_FILE=27000@IC_EDA`，且 `~/.bashrc` 第 183 行设置了该变量。
 - `LM_LICENSE_FILE` 未设置；Synopsys 专用变量已设置。
 - `hostname` 输出 `IC_EDA`。
-- `getent hosts IC_EDA` 输出 `::1 IC_EDA`，即当前主机名解析到 IPv6 loopback（本机回环地址）。这可能是本机 License Server 的预期配置，也可能意味着本应指向远端服务器的主机名被错误映射；需确认 License Server 的实际部署位置。
-- `nc -vz IC_EDA 27000` 显示连接到 `::1:27000` 成功，说明本机回环地址的 TCP 27000 端口可连接；这并不证明远端服务器网络可达。
+- `getent hosts IC_EDA` 输出 `::1 IC_EDA`，且 `/etc/hosts` 将 `IC_EDA` 映射到 `127.0.0.1` 和 `::1`。当前配置把 License Server 名称指向这台 CentOS 虚拟机自身的回环地址。用户确认 CentOS 虚拟机文件存放在插入主机的硬盘中、由主机上的 VMware 运行；外接硬盘只是 VM 文件的存储介质，不会自动成为另一台 License Server。
+- `ip -br addr` 显示虚拟机网卡 `ens33` 为 `192.168.188.129/24`；`nc -vz IC_EDA 27000` 显示连接到 `::1:27000` 成功，说明虚拟机本机回环地址的 TCP 27000 端口可连接。
 - `lmutil lmstat -a -c "$SNPSLMD_LICENSE_FILE"` 显示：
   - `IC_EDA: license server UP (MASTER) v11.14.1`
   - License file path: `/home/synopsys/scl/2018.06/admin/license/Synopsys.dat`
@@ -42,7 +42,7 @@ Failed to obtain license...
 - `lmutil` 可执行文件位于 `/home/synopsys/scl/2018.06/linux64/bin/lmutil`。
 - `lmutil lmver` 曾返回 `No binary specified`，因为 `lmver` 子命令需要待检查的二进制参数；这不是 License Server 状态诊断。
 
-**当前结论：** 已经确认 FlexNet License Manager 在 `IC_EDA:27000` 响应，但 Synopsys vendor daemon `snpslmd` 报告 DOWN（-97,121）。VCS 无法获得所需授权，编译因此失败。尚未确定 `snpslmd` 为什么没有启动/保持运行；需要查看授权服务器进程及其 debug log。不能仅凭现有证据断定是 license 文件损坏、hostid 错误或网络故障。
+**当前结论：** 已确认虚拟机内的 Synopsys FlexNet License Manager（`lmgrd`）进程正在运行并在本机 27000 端口响应；但 `lmstat` 报告 Synopsys vendor daemon `snpslmd` DOWN（-97,121），进程列表也没有发现 `snpslmd`。因此当前主要故障不是外接硬盘或 VMware 存储位置，而是虚拟机内 Synopsys 授权服务的 vendor daemon 未运行。尚未确定 daemon 未启动的具体原因；需定位 daemon 可执行文件和 lmgrd debug log。不能仅凭现有证据断定 license 文件损坏或 hostid 错误。
 
 ### 下一步只做只读诊断
 
@@ -58,6 +58,35 @@ ps -ef | grep -E '[l]mgrd|[s]npslmd'
 ```
 
 若 `lmgrd` 进程参数包含 debug log 路径，再查看该日志末尾的错误信息；注意不要公开粘贴 license 文件内容、密钥或完整授权文本。若 License Server 由实验室管理员维护，将 `lmstat` 中的 vendor daemon down（-97,121）和上述只读诊断结果交给管理员处理。不要擅自启动/重启 daemon、修改 license 文件或猜测服务器地址。
+
+
+### 虚拟机存储位置与授权服务进程补充（2026-12-07）
+
+用户说明：CentOS 虚拟机存放在插入主机的硬盘中，由主机上的 VMware 启动。该硬盘只是承载虚拟机文件；CentOS 客户机启动后，仍然是独立运行的 Linux 环境。当前截图进一步确认：
+- `/etc/hosts` 中 `IC_EDA` 映射到 `127.0.0.1` 和 `::1`，因此 `27000@IC_EDA` 指向本虚拟机自身。
+- `ens33` 地址为 `192.168.188.129/24`。
+- 进程列表显示 Synopsys `lmgrd` PID 1768 正在运行，启动参数使用 `/home/synopsys/scl/2018.06/admin/license/Synopsys.dat`。
+- 另有 Mentor/Questa 的 `lmgrd` PID 1820 和 `mgcld` PID 93094；它们属于另一套授权服务，不能替代 Synopsys 的 `snpslmd`。
+- 进程列表没有显示 `snpslmd` 进程。
+- 用户尝试 `tail -n 80 日志文件实际路径` 时把提示文字当作路径执行，因而没有读取到日志；尚未获得 Synopsys lmgrd 的 debug log。
+
+下一步只读诊断（不输出 license 文件内容）：
+
+```bash
+# 查看 Synopsys lmgrd 进程信息
+ps -p 1768 -o pid,ppid,user,lstart,args
+
+# 查看该进程打开的文件描述符，寻找日志输出位置
+ls -l /proc/1768/fd 2>/dev/null
+
+# 在 Synopsys SCL 安装目录内查找 vendor daemon 可执行文件
+find /home/synopsys/scl/2018.06 -type f -name snpslmd -print 2>/dev/null
+
+# 查找 SCL admin 目录下的日志文件名（只列路径，不读取 license 文件）
+find /home/synopsys/scl/2018.06/admin -maxdepth 4 -type f \\( -iname '*.log' -o -iname '*.debug' \\) -print 2>/dev/null
+```
+
+若查到日志路径，再用 `tail -n 80 /实际日志路径` 查看末尾。不要执行 `cat` 或上传 `Synopsys.dat` 的完整内容；如需检查其配置，只能安全地查看并遮蔽 SERVER/DAEMON 行中的敏感 hostid 或授权字符串。不要擅自启动/重启 daemon。
 
 ## Day 0：环境准备记录
 
