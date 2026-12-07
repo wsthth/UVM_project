@@ -1,0 +1,75 @@
+# Day 1：数据类型（进行中）
+
+## 今日范围（固定 28 天计划）
+
+- `logic`
+- `wire`
+- 数组
+- 队列（Queue）
+- 关联数组（Associative Array）
+
+## 教材对照：张强《UVM实战（卷Ⅰ）》
+
+这一天不是教材中的独立章节，而是为后续阅读 UVM 验证平台代码做的 SystemVerilog 预备课。今天先从教材中真实出现的声明和用法入手：
+
+1. **第 2 章 2.2 节的 testbench 示例（代码清单 2-6）**：顶层 testbench 使用 `wire` 连接 DUT 输出信号。由此理解 net 与 testbench 信号连接的角色。
+2. **第 2 章 2.2.4 节（代码清单 2-13）**：interface 中声明 `logic [7:0] data` 和 `logic valid`。由此理解 interface 中信号的声明。
+3. **第 2 章 2.3.7 节（代码清单 2-52、2-55、2-57）**：
+   - transaction 中有 `byte pload[]` 动态数组；
+   - driver/monitor 使用动态数组和字节流；
+   - monitor 中出现 `byte unsigned data_q[$]` 队列、`byte unsigned data_array[]` 动态数组，以及 `logic [7:0] data`、`logic valid`；
+   - monitor 先把采样到的字节放入队列，再复制到动态数组，之后调用 `unpack_bytes`。这说明队列和动态数组在实际验证代码中各有用途。
+
+**教材边界说明：** 当前可检索的《UVM实战（卷Ⅰ）》正文中没有检索到“关联数组/associative array”的专门讲解。因此，关联数组按 28 天计划讲授，但明确标记为本日扩展知识，不冒充教材原文。
+
+## 一、logic 与 wire
+
+- `logic` 是四态数据类型，可表示 0、1、X、Z。教材的 interface 示例用它声明 data 和 valid。
+- `wire` 是 net 类型，适合表示连续连接/由连续赋值或模块端口驱动的网络。教材的顶层 testbench 示例用它连接 DUT 输出。
+- 两者不能简单理解为“新旧类型替换关系”：`logic` 说明数据类型，`wire` 说明网络对象类型。
+- 常见约定：过程块中赋值的 testbench 变量使用 `logic`；连续赋值或模块输出连接使用 `wire`。具体仍需看驱动方式和多驱动需求。
+
+## 二、数组
+
+- **Packed vector**：例如 `logic [7:0] data`，表示一个 8 位向量。
+- **固定大小 unpacked array**：例如 `logic [7:0] mem [0:3]`，表示 4 个元素，每个元素 8 位。
+- **动态数组**：例如教材中的 `byte pload[]`，声明后需要分配大小（`new[N]`）才能使用。
+- 访问元素使用下标；遍历可以使用 `foreach`。
+
+## 三、队列（Queue）
+
+- 声明形式：`byte unsigned data_q[$]`。
+- 队列长度可动态变化。
+- 常用操作：`push_back()`、`push_front()`、`pop_back()`、`pop_front()`、`size()`。
+- 教材第 2 章 2.3.7 节的 monitor 示例用队列收集总线字节，再转成动态数组交给 `unpack_bytes`。
+
+## 四、关联数组（扩展知识）
+
+- 示例声明：`byte unsigned mem_by_addr[int unsigned]`。
+- 使用键值访问元素，适合稀疏索引；不需要像普通定长数组那样连续分配所有索引。
+- 常用方法：`exists(key)`、`num()`、`delete(key)`。
+
+## 实验
+
+源代码：[`labs/day01/day1_data_types.sv`](../../labs/day01/day1_data_types.sv)
+
+在 Linux 虚拟机中运行：
+
+```bash
+cd ~/th_projects/UVM_project
+git pull origin main
+cd labs/day01
+vcs -full64 -sverilog day1_data_types.sv -o simv
+./simv
+```
+
+当前状态：**待用户在虚拟机实际运行并提交终端结果；未声称仿真通过。**
+
+## 今日完成标准
+
+- 能说明 `logic` 与 `wire` 的对象/驱动差异；
+- 能区分 packed vector、固定大小数组、动态数组；
+- 能使用队列的 push/pop 操作；
+- 能使用关联数组按键读写并检查键是否存在；
+- 在虚拟机使用 VCS 成功编译并运行实验；
+- 完成当天考核后才把 Day 1 标记为完成。
