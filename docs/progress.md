@@ -3,9 +3,10 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 1 — 第一周：SystemVerilog
-- **当前进度：** 0 / 28 天完成
-- **Day 1 状态：** 进行中（用户已成功运行 `./simv` 并得到完整仿真输出，随堂测试 5/5；还需完成 `pop_back()` 代码修改与实际验证，并完成当天收尾考核）
+- **当前阶段：** Day 2 — 第一周：SystemVerilog
+- **当前进度：** 1 / 28 天完成
+- **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
+- **下一讲：** Day 2 — 面向对象基础：class、new、句柄、构造函数
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 
@@ -58,17 +59,33 @@ Time: 2000 ps
 
 判定：本次仿真可执行文件运行成功，逻辑输出与当前源代码预期一致，仿真正常调用 `$finish`。这份截图证明运行成功，但没有展示本轮 `vcs` 编译命令，因此不要把它误写成新的编译日志。
 
-### Day 1 随堂考核
+### Day 1 最终实践结果：pop_back（2026-12-07）
+
+用户将队列操作改为 `data_q.pop_back()`，并运行更新后的 `./simv`。截图中的实际输出为：
+
+```text
+queue size before pop = 3
+pop_back = cc
+queue size after pop = 2
+copied dynamic_array[0] = aa
+copied dynamic_array[1] = bb
+===== Simulation finished =====
+$finish at simulation time 2000
+Time: 2000 ps
+```
+
+结果与预期一致：从队尾取出 CC，队列剩余 AA、BB，并成功复制到动态数组。仿真正常结束。
+
+### Day 1 随堂考核与完成判定
 
 - 用户完成 5 道单选题，全部正确（5/5）。
-- 用户正确回答队列思考题：若将 `pop_front()` 改成 `pop_back()`，原队列为 AA、BB、CC，则取出 CC，剩余 AA、BB。
-- 注意：以上是对修改后行为的正确推理；用户尚未提交修改源代码并运行 `pop_back()` 的实测截图。
+- 用户正确解释并推理 `pop_back()`：原队列 AA、BB、CC，取出 CC，剩余 AA、BB。
+- 用户完成代码修改并提交实际仿真截图，结果与预期一致。
+- Day 1 的知识点、实践和考核均已完成，**Day 1 标记为完成**。
 
 ### 下一步
 
-1. 用户在 `labs/day01/day1_data_types.sv` 中把 `pop_front()` 改为 `pop_back()`，重新编译并运行，确认实际取出 CC、剩余 AA/BB。
-2. 检查并记录真实编译输出；若 VCS 编译时不再出现 License 错误，再继续确认授权服务问题是否已恢复。
-3. 完成该实践后，进行 Day 1 收尾考核，再决定是否将 Day 1 标记完成。
+进入正式计划中的 Day 2：面向对象基础，学习 `class`、`new`、句柄和构造函数。
 
 ### Synopsys License 配置与服务检查结果
 
