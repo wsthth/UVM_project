@@ -3,12 +3,64 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 2 — 第一周：SystemVerilog
-- **当前进度：** 1 / 28 天完成
+- **当前阶段：** Day 3 — 第一周：SystemVerilog
+- **当前进度：** 2 / 28 天完成
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
-- **下一讲：** Day 2 — 面向对象基础：class、new、句柄、构造函数
+- **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
+- **下一讲：** Day 3 — 面向对象进阶：继承、多态、virtual、深浅拷贝
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
+- **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
+- **Day 2 实验代码：** [labs/day02/day2_class_handle.sv](../labs/day02/day2_class_handle.sv)
+
+## Day 2 实操与考核记录（2026-12-07）
+
+### 学习内容
+
+- `class` 与 object：类定义描述对象的数据和行为；类声明本身不创建对象。
+- Handle：class 类型变量保存对象引用；刚声明的句柄初始为 `null`。
+- `new()`：创建对象并返回对象引用，创建时自动调用构造函数。
+- Constructor：使用 `function new(...)` 初始化对象成员。
+- Handle assignment：`pkt2 = pkt1` 复制句柄引用，两个句柄可指向同一个对象；通过一个句柄修改成员，另一个句柄可观察到修改。
+- 教材联系：`my_transaction extends uvm_sequence_item` 中 `my_transaction` 是子类，`uvm_sequence_item` 是父类；`super.new()` 调用父类构造函数。继承机制留到 Day 3 展开。
+
+### 实验文件
+
+- 笔记：[notes/day02/README.md](../notes/day02/README.md)
+- 实验代码：[labs/day02/day2_class_handle.sv](../labs/day02/day2_class_handle.sv)
+
+### VCS 运行结果（用户终端截图，2026-12-07）
+
+用户执行 `./simv` 后实际输出：
+
+```text
+pkt1 is null
+Constructor called
+pkt1: addr=00001000 data=000000a5
+pkt1 after pkt2 update: addr=00001000 data=0000005a
+pkt2: addr=00001000 data=0000005a
+$finish called from file "day2_class_handle.sv", line 54.
+$finish at simulation time 0
+Time: 0
+```
+
+判定：输出与实验预期一致，验证句柄初始为 null、构造函数被调用、构造参数初始化成员，以及两个句柄共享同一个对象。仿真在 time 0 结束，因为本实验没有延时或时钟等待。截图展示运行输出 `./simv`，未展示本轮 VCS 编译命令/编译日志，因此仅记录已核验的仿真运行成功，不声称已核验截图未展示的编译日志。
+
+### 理论考核
+
+- 得分：4/5。
+- 已正确掌握：句柄声明、new 创建对象和传参、句柄共享对象、`super.new()` 的作用。
+- 错题订正：`my_transaction` 是子类，`uvm_sequence_item` 是父类。
+
+### 完成判定
+
+Day 2 核心概念讲解、理论测试和虚拟机仿真实践已完成，**Day 2 标记为完成**。
+
+### 下一步
+
+进入正式计划 Day 3：面向对象进阶——继承、多态、virtual、深浅拷贝。
+
+---
 
 ## 最新实操记录（2026-12-07）
 
