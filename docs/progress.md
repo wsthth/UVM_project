@@ -3,13 +3,14 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 5 — 第一周：SystemVerilog
-- **当前进度：** 4 / 28 天完成
+- **当前阶段：** Day 6 — 第一周：SystemVerilog
+- **当前进度：** 5 / 28 天完成
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
 - **Day 4 状态：** 已完成（随堂测试 95/100；思考题 24/30；VCS 8/8 组通过；教材配套源码分析完成；额外最终考核未提交，保留为复习题）
-- **下一讲：** Day 5 — 进程与通信：fork join、mailbox、event、semaphore
+- **Day 5 状态：** 已完成（七道随堂测试 100/100；VCS 综合实验通过，60ns 正常结束；教材配套源码分析与 UVM 架构预习完成）
+- **下一讲：** Day 6 — 接口与时序：interface、modport、clocking block
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -20,6 +21,21 @@
 
 - **Day 4 笔记：** [notes/day04/README.md](../notes/day04/README.md)
 - **Day 4 实验代码：** [labs/day04/day4_randomization.sv](../labs/day04/day4_randomization.sv)
+
+- **Day 5 笔记：** [notes/day05/README.md](../notes/day05/README.md)
+- **Day 5 实验代码：** [labs/day05/day5_process_communication.sv](../labs/day05/day5_process_communication.sv)
+
+## Day 5 实操与考核记录（2026-12-08）
+
+- 知识点：fork join、join_any、join_none、mailbox、event、semaphore、task 与 function。
+- VCS 实测：Generator 在 5/10/15ns 生成 12/11/17，Driver 在 5/15/25ns 按相同顺序接收；event 在 40ns 触发并收到；信号量 A 占用 40～50ns、B 占用 50～60ns；60ns 正常结束。join_any、join_none 等边界机制未单独实测。
+- 教材配套源码：2.3.6 Scoreboard、Driver、Monitor、top_tb；已核对源码，未核对教材 PDF 页码。
+- 用户主动提问 Transaction 是否为组件，补充讲解 UVM Object/Component 区别及整体架构，不改变原计划。
+- 正式随堂测试：C、B、A、B、C、A、B，7/7，100/100；原始选择、完整题目与解析见学习笔记。
+- 架构预习测试此前课堂报告为 100/100；逐题原始作答状态本次未取得，不另行推测。
+- 按正式计划考核及实践要求，Day 5 已完成，进入 Day 6。
+
+---
 
 ## Day 4 实操与考核记录（2026-12-08）
 
