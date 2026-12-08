@@ -3,14 +3,15 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 6 — 第一周：SystemVerilog
-- **当前进度：** 5 / 28 天完成
+- **当前阶段：** Day 7 — 第一周：SystemVerilog
+- **当前进度：** 6 / 28 天完成
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
 - **Day 4 状态：** 已完成（随堂测试 95/100；思考题 24/30；VCS 8/8 组通过；教材配套源码分析完成；额外最终考核未提交，保留为复习题）
 - **Day 5 状态：** 已完成（七道随堂测试 100/100；VCS 综合实验通过，60ns 正常结束；教材配套源码分析与 UVM 架构预习完成）
-- **下一讲：** Day 6 — 接口与时序：interface、modport、clocking block
+- **Day 6 状态：** 已完成（基础测试 6/7，85.7分；调度进阶测试 4/4，100分；两次 VCS 实验 PASS；Verdi 波形查看通过）
+- **下一讲：** Day 7 — 综合实验：使用纯 SV 搭建 FIFO 验证平台
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -24,6 +25,24 @@
 
 - **Day 5 笔记：** [notes/day05/README.md](../notes/day05/README.md)
 - **Day 5 实验代码：** [labs/day05/day5_process_communication.sv](../labs/day05/day5_process_communication.sv)
+
+- **Day 6 笔记：** [notes/day06/README.md](../notes/day06/README.md)
+- **Day 6 基线实验：** [labs/day06/day6_interface_timing.sv](../labs/day06/day6_interface_timing.sv)
+- **Day 6 对照实验：** [labs/day06/day6_interface_timing_input0.sv](../labs/day06/day6_interface_timing_input0.sv)
+- **Day 6 可选补充实验（未实测）：** [labs/day06/day6_event_regions.sv](../labs/day06/day6_event_regions.sv)
+- **面试题库：** [docs/interview-questions.md](interview-questions.md)
+
+## Day 6 实操与考核记录（2026-12-08）
+
+- 知识点：interface、modport、virtual interface、clocking block、race condition；根据用户提问扩展仿真事件调度机制。
+- 教材配套源码：2.3.6 my_if、my_driver、top_tb；已读取配套代码，未核对教材 PDF 页码。
+- VCS 实测：Driver 在 15/25/35ns 发送 A5/5A/FF，#1step Monitor 在 35/45/55ns 采集；改为 #0 后在 25/35/45ns 采集。两次均 PASS，56ns 正常结束。DUT 捕获时刻 25/35/45ns 为代码推导。VCD 生成及 FSDB 转换成功，Verdi 初始未添加信号，添加后波形成功显示。
+- 基础随堂测试：B、B、B、C、B、B、第七题未作答；6/7，85.7分。调度进阶测试 4/4，100分。原始回答及标准答案见笔记。
+- 可选 $display/$strobe 补充实验尚未实测，不影响结课。代码归档按课堂版本整理，非虚拟机文件逐字拷贝。
+- 用户要求从今以后每日记录面试可能提问的问题。已创建面试题库并更新正式学习计划的每日流程，不改变课程顺序。
+- Day 6 已完成，进入 Day 7。
+
+---
 
 ## Day 5 实操与考核记录（2026-12-08）
 
