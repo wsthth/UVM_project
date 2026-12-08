@@ -3,12 +3,13 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 4 — 第一周：SystemVerilog
-- **当前进度：** 3 / 28 天完成
+- **当前阶段：** Day 5 — 第一周：SystemVerilog
+- **当前进度：** 4 / 28 天完成
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
-- **下一讲：** Day 4 — 随机化机制：rand、randc、constraint、randomize
+- **Day 4 状态：** 已完成（随堂测试 95/100；思考题 24/30；VCS 8/8 组通过；教材配套源码分析完成；额外最终考核未提交，保留为复习题）
+- **下一讲：** Day 5 — 进程与通信：fork join、mailbox、event、semaphore
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -16,6 +17,20 @@
 - **Day 3 笔记：** [notes/day03/README.md](../notes/day03/README.md)
 - **Day 3 继承与多态实验：** [labs/day03/day3_inheritance_polymorphism.sv](../labs/day03/day3_inheritance_polymorphism.sv)
 - **Day 3 深浅拷贝实验：** [labs/day03/day3_copy.sv](../labs/day03/day3_copy.sv)
+
+- **Day 4 笔记：** [notes/day04/README.md](../notes/day04/README.md)
+- **Day 4 实验代码：** [labs/day04/day4_randomization.sv](../labs/day04/day4_randomization.sv)
+
+## Day 4 实操与考核记录（2026-12-08）
+
+- 知识点：rand、randc、constraint、randomize()、内联约束、post_randomize()、动态数组随机化。
+- 教材配套例程：2.3.1、6.4.1、6.4.2、6.8.2；核对源码，未核对 PDF 页码。
+- 实际 VCS 仿真：8 组均满足 addr 为 10～20、data=addr×2、crc=addr XOR data；mode 两轮均无轮内重复，第4、5次均为10是正常跨周期重复。示例 crc 不是真实 CRC。
+- 随堂测试 95/100，思考题 24/30，原始作答、标准答案、评分及解析见 Day 4 笔记。
+- 依据正式计划的考核与实践要求，以两轮已完成考核及实际实验作为结课依据。另设七题最终考核未收到作答记录，保留为复习题，不计虚构成绩。用户提出归档并进入下一讲。
+- Day 4 已完成，进入 Day 5。
+
+---
 
 ## Day 2 实操与考核记录（2026-12-07）
 
