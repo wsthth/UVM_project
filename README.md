@@ -7,6 +7,7 @@
 - [28 天学习计划](docs/study-plan.md)
 - [学习进度](docs/progress.md)
 - [EDA 环境与实验流程](docs/eda-setup.md)
+- [数字 IC 验证面试题库](docs/interview-questions.md)
 
 ## 目录约定
 
