@@ -8,6 +8,7 @@
 - [学习进度](docs/progress.md)
 - [EDA 环境与实验流程](docs/eda-setup.md)
 - [数字 IC 验证面试题库](docs/interview-questions.md)
+- [第一周综合项目：纯 SystemVerilog FIFO](projects/fifo/README.md)
 
 ## 目录约定
 
