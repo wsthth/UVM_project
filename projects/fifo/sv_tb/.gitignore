@@ -1,0 +1,15 @@
+# Local EDA outputs (keep source, scripts, curated results)
+simv*
+csrc/
+*.vcd
+*.fsdb
+*.log
+novas.conf
+novas.rc
+verdiLog/
+vcd2fsdbLog/
+ucli.key
+fifo_bug.sv
+a.txt
+b.txt
+c.txt
