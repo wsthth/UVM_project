@@ -61,6 +61,62 @@ VCS O-2018.09-1、Verdi O-2018.09-SP2。正常 DUT 40/40 PASS，0错误，421ns�
 
 补充实验：正常 simv_fifo 分别用 seed1、seed1、seed2 生成 test_a/b/c.log，grep 'DRV:' 到 a/b/c.txt，diff a.txt b.txt 与 diff a.txt c.txt。预期相同种子日志相同、不同种子出现差异。**用户原话：“我补充实验也做完了  ，现在可以进行归档了吧”**，记录为用户确认完成；未取得实际 diff 输出，不将预期结果记作已截图核验。归档 compare_seeds.sh 便于复现。
 
+
+### “这个verdi怎么看打印的信息？”
+
+Verdi nWave 的 FSDB 保存的是信号变化；VCS 的 `$display`、Scoreboard 的 PASS/ERROR 与 Verification Summary 通常输出到仿真终端，不会因打开 FSDB 自动显示。Verdi 左下角 Message 主要是工具自身信息。
+
+```bash
+cd ~/th_projects/UVM_project/projects/fifo/sv_tb
+./simv_fifo -l sim.log
+less sim.log
+tail -n 30 sim.log
+grep -nE 'ERROR|FAIL|Fatal' sim.log
+# 如安装了 gedit，可同时打开日志：
+gedit sim.log &
+```
+
+VCS 编译也可使用 `-l compile.log`。归档 run.sh 增加这两个日志选项，保留自动加载 Verdi 的流程；不强制打开 gedit。日志已被 .gitignore 排除。重新仿真会覆盖 fifo.vcd；要对照同一次运行的日志和波形，重新转换、加载 FSDB。若日志报 195ns，而 nWave 时间单位为 ps，在时间定位框输入 195000。该日志版脚本尚未在 VM 单独实测。
+
+### “SystemVerilog Assertion（SVA）是不是就是断言”
+
+是。SVA 是 SystemVerilog 的断言机制，不是 UVM Component，也不依赖 UVM。断言检查预先定义的规则，与 Scoreboard 的功能/数据比对互补。例如 count 范围、满时写指针保持、空时读指针保持等适合断言；FIFO 数据顺序与完整性继续使用独立队列参考模型检查。
+
+### “将立即断言和并发断言给我一个对比表”
+
+| 项目 | 立即断言（Immediate Assertion） | 并发断言（Concurrent Assertion） |
+|---|---|---|
+| 基本语法 | `assert (expr)` | `assert property (property_expr)` |
+| 触发 | 过程执行至断言语句 | 指定采样事件（通常为时钟边沿） |
+| 时钟 | 不必指定 | 通常指定，可由上下文推断 |
+| 跨周期 | 不直接支持时序属性，可通过过程代码自行保存历史 | 支持 |
+| 常见位置 | initial、always、task、function | module、interface、checker 等，也支持特定过程上下文 |
+| 调度 | 普通立即断言在所在过程执行区域检查；另有 deferred immediate assertion | 通常 Preponed 采样、Observed 求值、Reactive 执行动作 |
+| sequence/property、蕴含、##n | 不支持这些时序属性语法 | 支持 |
+| disable iff | 不支持，可用过程 if 控制 | 支持，通常用于复位期间禁用 |
+| 应用 | 当前参数、变量范围、函数结果 | 协议、握手、信号跨周期关系 |
+
+普通立即断言示例（在过程内执行）：
+
+```systemverilog
+assert (count <= 4)
+else $error("FIFO count overflow");
+```
+
+如果在普通 posedge Active 过程中使用，它看到的是此时的值，而不是尚未发生的 NBA 更新。随机化必须执行的场景宜写 `if (!tr.randomize()) $fatal(1, "Randomization failed");`，不要依赖可能被关闭的断言执行有副作用的 randomize()。
+
+并发断言示例（本 FIFO 满时拒绝写，包括满时同时读写）：
+
+```systemverilog
+assert property (@(posedge clk) disable iff (!rst_n)
+    (full && wr_en) |=> $stable(wr_ptr))
+else $error("Illegal FIFO write");
+```
+
+`|->` 从前件匹配结束的采样点开始检查后件；`|=>` 从下一采样点开始；`##n` 表示时钟事件间的周期延迟。此例前件在 T1 为真，T2 检查写指针与 T1 采样值相同；前件未匹配可能空真（vacuous pass），可用 cover property 检查前件命中。并发断言虽然在 Observed 求值，但使用 Preponed 对应的采样值，不等于 clocking input #0 的 NBA 后采样。disable iff 通常使用未采样的当前复位条件异步终止断言尝试。
+
+**独立扩展（尚未实测）：** [fifo_sva.sv](../../projects/fifo/sv_tb/fifo_sva.sv) 使用 bind 给现有 fifo_dut 绑定独立 checker，包含 count 范围、full/empty 与 count 一致性、满空边界指针、有效同时读写 count 保持以及无有效读时 dout 保持等7项并发断言。旗标一致性断言依据本项目的规格。使用 $fatal 避免断言失败后仍将 Scoreboard 的 PASS 误当整轮通过；负向测试可能因此提前停止。原始40/40及5种子结果均不含此扩展。复现命令见项目说明。最后一个操作的跨周期后件还需要下一采样边沿才能检查，当前基线在421ns退出、未到425ns；末次输出仍由 Scoreboard 检查。若要完整收尾 SVA，应另在测试顶层延长至少一个采样边沿（此处未修改基线）。
+
 ## 5. 随堂测试：88/100（10题，每题10分）
 
 用户完整原始提交：
