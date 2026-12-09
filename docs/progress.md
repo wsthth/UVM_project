@@ -3,15 +3,16 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 7 — 第一周：SystemVerilog
-- **当前进度：** 6 / 28 天完成
+- **当前阶段：** Day 8 — 第二周：UVM 基础
+- **当前进度：** 7 / 28 天完成（第一周 7/7）
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
 - **Day 4 状态：** 已完成（随堂测试 95/100；思考题 24/30；VCS 8/8 组通过；教材配套源码分析完成；额外最终考核未提交，保留为复习题）
 - **Day 5 状态：** 已完成（七道随堂测试 100/100；VCS 综合实验通过，60ns 正常结束；教材配套源码分析与 UVM 架构预习完成）
 - **Day 6 状态：** 已完成（基础测试 6/7，85.7分；调度进阶测试 4/4，100分；两次 VCS 实验 PASS；Verdi 波形查看通过）
-- **下一讲：** Day 7 — 综合实验：使用纯 SV 搭建 FIFO 验证平台
+- **Day 7 状态：** 已完成（理论88/100；正常 DUT 40/40 PASS；假满注入检测5次错误；Verdi Tcl 自动加载；seed 1～5 全PASS；种子对照实验用户确认完成）
+- **下一讲：** Day 8 — 第1章、2.1～2.2：最简单的 UVM 验证平台、driver
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -31,6 +32,22 @@
 - **Day 6 对照实验：** [labs/day06/day6_interface_timing_input0.sv](../labs/day06/day6_interface_timing_input0.sv)
 - **Day 6 可选补充实验（未实测）：** [labs/day06/day6_event_regions.sv](../labs/day06/day6_event_regions.sv)
 - **面试题库：** [docs/interview-questions.md](interview-questions.md)
+
+- **Day 7 笔记：** [notes/day07/README.md](../notes/day07/README.md)
+- **FIFO 项目：** [projects/fifo/README.md](../projects/fifo/README.md)
+- **实测结果：** [projects/fifo/sv_tb/results.md](../projects/fifo/sv_tb/results.md)
+
+## Day 7 实操与考核记录（2026-12-09）
+
+- 独立纯 SV 同步 FIFO，8bit×4，16定向+20随机+4清空。Generator、Driver、Monitor、Scoreboard/queue Reference Model、Environment、typed mailbox、clocking block。
+- 正常 DUT 40/40 PASS，0错误，421ns；假满注入 count==3：35/40 PASS、5次比较失败，75ns 首报，145ns 数据55/44不匹配，395ns 数据A1/AD及empty错误，415ns FAIL。另两次错误时刻未提供。统计量来自模型。
+- Verdi 波形显示，用户明确确认 Tcl 自动加载；seed1～5 均 PASS；相同/不同 seed 对照实验用户确认完成，未取得具体 diff 输出。
+- 理论考核 88/100，原始答案及解析详见笔记。重点复习指针与count、驱动采样竞争、混合skew、模型独立性。
+- 用户主动提问 Verdi 自动加载及 +ntb_random_seed，已经归档详细解答。新增14道潜在面试题及参考回答。
+- 项目源码按课堂逻辑整理，未与VM本地文件逐字核对；保留实测截图日志摘录，封装脚本未逐一复测。未宣称100%功能覆盖率。
+- 第一周7/7完成。Day 8 按正式计划进入第1章、2.1～2.2 最简单 UVM 平台与 driver。
+
+---
 
 ## Day 6 实操与考核记录（2026-12-08）
 
