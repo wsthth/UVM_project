@@ -1,6 +1,6 @@
-timescale 7ns/1ps
+`timescale 7ns/1ps
 
-\`include "uvm_macros.svh"
+`include "uvm_macros.svh"
 
 import uvm_pkg::*;
 
@@ -67,7 +67,7 @@ class my_driver extends uvm_driver;
     virtual my_if vif;
 
     // Factory registration
-    \`uvm_component_utils(my_driver)
+    `uvm_component_utils(my_driver)
 
 
     // Constructor
@@ -78,7 +78,7 @@ class my_driver extends uvm_driver;
 
         super.new(name, parent);
 
-        \`uvm_info("DRV",
+        `uvm_info("DRV",
                   "Constructor is called",
                   UVM_LOW)
 
@@ -92,7 +92,7 @@ class my_driver extends uvm_driver;
 
         super.build_phase(phase);
 
-        \`uvm_info("DRV",
+        `uvm_info("DRV",
                   "Build phase is called",
                   UVM_LOW)
 
@@ -100,12 +100,12 @@ class my_driver extends uvm_driver;
             this, "", "vif", vif
         )) begin
 
-            \`uvm_fatal("DRV",
+            `uvm_fatal("DRV",
                        "Cannot get virtual interface")
 
         end
 
-        \`uvm_info("DRV",
+        `uvm_info("DRV",
                   "Virtual interface configured",
                   UVM_LOW)
 
@@ -119,7 +119,7 @@ class my_driver extends uvm_driver;
 
         phase.raise_objection(this);
 
-        \`uvm_info("DRV",
+        `uvm_info("DRV",
                   "Main phase is called",
                   UVM_LOW)
 
@@ -139,7 +139,7 @@ class my_driver extends uvm_driver;
             vif.data  <= d;
             vif.valid <= 1;
 
-            \`uvm_info(
+            `uvm_info(
                 "DRV",
                 $sformatf(
                     "Send[%0d] data=%02h",
@@ -148,7 +148,7 @@ class my_driver extends uvm_driver;
                 UVM_LOW
             )
 
-            \`uvm_info(
+            `uvm_info(
                 "DEBUG",
                 "Detailed driver information",
                 UVM_HIGH
@@ -165,7 +165,7 @@ class my_driver extends uvm_driver;
         @(posedge vif.clk);
         #1;
 
-        \`uvm_info("DRV",
+        `uvm_info("DRV",
                   "Driver finished",
                   UVM_LOW)
 
