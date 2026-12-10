@@ -328,3 +328,16 @@ find /home/synopsys/scl/2018.06/admin -maxdepth 4 -type f \\( -iname '*.log' -o 
 - 考核结果及是否达到完成标准。
 
 **严禁把预期输出写成实际仿真结果，也不得在用户尚未完成练习和考核时提前勾选完成。**
+
+
+## Day 8 实操与考核记录（2026-12-10）
+
+- 正式计划：第二周 UVM 基础，教材第 1 章、2.1～2.2 节；学习最简单的 UVM 验证平台、Driver、Factory、Phase、Objection、virtual interface/config_db 与日志 verbosity。
+- 基础 UVM 平台：用户确认后续编译运行成功并看到 Verdi 波形。
+- Objection 错误注入：注释 raise/drop 后，截图显示 main_phase 在 0ns 被调用，未出现数据发送记录，仿真在 0ns 结束。
+- Config DB 错误注入：set 使用 wrong_vif、get 使用 vif，截图报告 UVM_FATAL=1，仿真在 0ns 结束。
+- 日志 verbosity：首次 LOW/HIGH grep 均为0，但当时旧 simv_uvm 仍是 Config DB 错误版本，不能用于判断日志过滤。重新编译后用户报告实验完成；最终计数截图未提供，不将预期数量写作实测结果。
+- 随堂测试 85/100。逐题答案、评分、订正及参考答案见 [Day 8 笔记](../notes/day08/README.md)。
+- 重要工程经验：修改 .sv 后必须重新编译生成新的 simv_uvm；恢复源代码不等于更新可执行文件。
+- 新增 Day 8 面试题 10 道，已写入 [面试题库](interview-questions.md)。
+- Day 8 讲解、实验和考核完成，整体进度 8/28。下一讲进入 Day 9：第 2.3 节 Transaction、Env、Monitor。
