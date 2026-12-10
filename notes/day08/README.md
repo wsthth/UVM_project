@@ -98,6 +98,13 @@ set/get 必须匹配配置类型、查找范围/组件路径和 field name。fie
 
 ### 实验 0：基础 UVM 平台编译、仿真和波形
 
+### Day 8 原始实验源码归档
+
+用户于 2026-12-10 在当前对话中提供了完整的 `day8_first_uvm.sv` 源码。已按用户粘贴内容保存至仓库：[`labs/day08/day8_first_uvm.sv`](../../labs/day08/day8_first_uvm.sv)。
+
+归档保留用户提供的 `timescale 7ns/1ps`、`my_if`、DUT、`my_driver`、`top_tb`、config_db、objection、UVM 日志及 VCD dump 代码；未擅自重构或改写实验逻辑。此次通过 GitHub 提交源码，因此不依赖虚拟机的剪贴板或 `git push` 网络连接。
+
+
 用户报告首次遇到环境/编译问题后，后续运行成功，并确认看到了 Verdi 波形。编译输出曾显示 VCS inline pass、UVM package 与模块编译完成，生成 `simv_uvm`。本笔记只记录用户确认成功及看到波形，不补写未提供的信号列表或波形细节。
 
 ### 实验 1：注释 Objection
