@@ -4,7 +4,7 @@
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
 - **当前阶段：** Day 8 — 第二周：UVM 基础
-- **当前进度：** 7 / 28 天完成（第一周 7/7）
+- **当前进度：** 8 / 28 天完成（第一周 7/7，第二周 1/7）
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
@@ -12,7 +12,8 @@
 - **Day 5 状态：** 已完成（七道随堂测试 100/100；VCS 综合实验通过，60ns 正常结束；教材配套源码分析与 UVM 架构预习完成）
 - **Day 6 状态：** 已完成（基础测试 6/7，85.7分；调度进阶测试 4/4，100分；两次 VCS 实验 PASS；Verdi 波形查看通过）
 - **Day 7 状态：** 已完成（理论88/100；正常 DUT 40/40 PASS；假满注入检测5次错误；Verdi Tcl 自动加载；seed 1～5 全PASS；种子对照实验用户确认完成）
-- **下一讲：** Day 8 — 第1章、2.1～2.2：最简单的 UVM 验证平台、driver
+- **Day 8 状态：** 已完成（最简单 UVM 平台与 Driver；Objection、Config DB 错误注入；日志 verbosity 实验由用户报告完成；随堂测试 85/100）
+- **下一讲：** Day 9 — 第 2.3 节：Transaction、Env、Monitor
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -34,6 +35,8 @@
 - **面试题库：** [docs/interview-questions.md](interview-questions.md)
 
 - **Day 7 笔记：** [notes/day07/README.md](../notes/day07/README.md)
+- **Day 8 笔记：** [notes/day08/README.md](../notes/day08/README.md)
+- **Day 8 基础 UVM 实验：** 用户 VM 中的 `labs/day08/day8_first_uvm.sv`（本次 GitHub 检查时仓库中尚未找到对应实验源文件，因此本次仅归档学习笔记与考核，不声称源代码已上传）
 - **FIFO 项目：** [projects/fifo/README.md](../projects/fifo/README.md)
 - **实测结果：** [projects/fifo/sv_tb/results.md](../projects/fifo/sv_tb/results.md)
 
