@@ -333,6 +333,7 @@ find /home/synopsys/scl/2018.06/admin -maxdepth 4 -type f \\( -iname '*.log' -o 
 ## Day 8 实操与考核记录（2026-12-10）
 
 - 正式计划：第二周 UVM 基础，教材第 1 章、2.1～2.2 节；学习最简单的 UVM 验证平台、Driver、Factory、Phase、Objection、virtual interface/config_db 与日志 verbosity。
+- Day 8 原始实验源码：用户在对话中提供完整 `day8_first_uvm.sv`，已按原文归档至 [`labs/day08/day8_first_uvm.sv`](../labs/day08/day8_first_uvm.sv)，并在 Day 8 笔记中加入源码链接；源码保留 `timescale 7ns/1ps`，未擅自修改实验逻辑。
 - 基础 UVM 平台：用户确认后续编译运行成功并看到 Verdi 波形。
 - Objection 错误注入：注释 raise/drop 后，截图显示 main_phase 在 0ns 被调用，未出现数据发送记录，仿真在 0ns 结束。
 - Config DB 错误注入：set 使用 wrong_vif、get 使用 vif，截图报告 UVM_FATAL=1，仿真在 0ns 结束。
