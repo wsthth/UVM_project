@@ -138,3 +138,52 @@
 ## 后续维护规则
 
 每完成一天，在对应笔记增加“面试常见问题及参考答案”，并在本题库按 Day 追加问题、参考回答、典型追问和易错点，优先联系实测代码与项目。区分用户实际回答、参考答案和未实测结果。原 28 天学习主题与顺序保持不变。
+
+
+## Day 8：UVM 基础平台、Driver、Phase 与配置机制
+
+关联：[Day 8 学习笔记](../notes/day08/README.md)。
+
+### Q1. UVM 是什么？
+
+**参考回答：** UVM 是基于 SystemVerilog 的验证方法学和类库，提供标准化的组件结构、Phase、Factory、配置和报告机制，支持构建可复用的验证平台。
+
+### Q2. uvm_object 与 uvm_component 的核心区别？
+
+**参考回答：** uvm_object 用于 Transaction 等数据对象，不具有 component 树形层次，也不参与组件 Phase；uvm_component 用于 Test、Env、Driver、Monitor 等验证平台组件，具有 parent-child 层次并参与 UVM Phase 调度。
+
+### Q3. component 构造函数中的 name 和 parent 分别是什么？super.new 有什么作用？
+
+**参考回答：** name 是当前组件实例名称；parent 是父组件句柄，不是父类名称。super.new(name,parent) 调用父类构造函数，初始化继承自父类的组件信息。
+
+**易错点：** 不要把 parent 说成父类名字，也不要把 super.new 说成“创建父类对象”。
+
+### Q4. `uvm_component_utils(my_driver)` 有什么作用？
+
+**参考回答：** 将 my_driver 类注册到 UVM Factory，使其可通过 Factory 创建并支持 Factory Override。它注册类类型，不会直接创建一个 Driver 实例。
+
+### Q5. 为什么 run_test 后不需要手动调用 Driver 的 main_phase？
+
+**参考回答：** run_test 启动 UVM 测试流程，UVM Phase scheduler 负责按阶段调度组件的 phase 方法。用户不需要在顶层逐个手工调用。
+
+### Q6. main_phase 中没有 raise_objection 会发生什么？
+
+**参考回答：** 当没有组件持有 objection 时，对应运行阶段可以结束，尚未完成的 phase task 可能被终止，Driver 可能还没发送数据仿真就结束。若其他组件仍持有 objection，则不会立即结束。
+
+### Q7. raise_objection 后忘记 drop_objection 会怎样？
+
+**参考回答：** objection 计数不能归零，对应运行阶段可能无法正常结束，仿真会持续到 timeout 或其他终止条件。
+
+### Q8. 为什么使用 uvm_config_db 传递 virtual interface？
+
+**参考回答：** Driver 不需要硬编码顶层 Testbench 的层次路径，降低组件耦合，方便复用。set/get 必须匹配配置类型、查找范围/路径和 field name。
+
+**追问：** set 使用 wrong_vif、get 使用 vif 会怎样？get 找不到配置；若代码对失败调用 uvm_fatal，则仿真 fatal 结束。
+
+### Q9. UVM_MEDIUM 阈值下 UVM_LOW 与 UVM_HIGH 日志会怎样？
+
+**参考回答：** UVM_LOW 会打印，UVM_HIGH 会被过滤。一般规则是日志 verbosity 小于或等于当前阈值时打印。
+
+### Q10. UVM main_phase 与 SystemVerilog NBA 是同一个概念吗？
+
+**参考回答：** 不是。main_phase 是 UVM 运行阶段，组织验证组件的执行；NBA 是 SystemVerilog 仿真时间槽中的事件调度区域，处理非阻塞赋值更新。
