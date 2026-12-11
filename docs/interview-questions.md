@@ -187,3 +187,60 @@
 ### Q10. UVM main_phase 与 SystemVerilog NBA 是同一个概念吗？
 
 **参考回答：** 不是。main_phase 是 UVM 运行阶段，组织验证组件的执行；NBA 是 SystemVerilog 仿真时间槽中的事件调度区域，处理非阻塞赋值更新。
+
+
+## Day 9：Transaction、Env、Monitor 与独立观测
+
+关联：[学习笔记](../notes/day09/README.md)、[实测结果](../labs/day09/results.md)。
+
+### Q1. Transaction 为什么继承 uvm_sequence_item？
+
+**参考回答：** 它属于 uvm_object 体系，用于表示一次协议操作，不属于组件树，不参与组件 Phase 调度；继承 sequence item 还可利用序列相关机制。
+
+### Q2. Transaction 与硬件信号有何区别？
+
+**参考回答：** 事务是抽象数据对象，可跨越多个时钟周期；Driver 将其转换为按协议时序传输的信号，Monitor 反向重组。
+
+### Q3. Driver 与 Monitor 的职责区别？
+
+**参考回答：** Driver 主动驱动 DUT；Monitor 被动采集真实接口信号并重建事务。不能用 Driver 的预期激励代替实际输出。
+
+### Q4. 为什么 Monitor 每次创建新的 Transaction？
+
+**参考回答：** class 变量是句柄；若复用同一对象并传递句柄，后续修改可能覆盖下游保存的历史事务。也可通过明确的复制策略解决。
+
+### Q5. new 与 type_id::create 有什么区别？
+
+**参考回答：** new 直接创建指定类型；Factory create 根据覆盖规则选择实际类型并构造实例。类注册不是创建对象。
+
+### Q6. 组件树如何建立？this 是什么？
+
+**参考回答：** run_test 创建顶层测试，Test 在 build_phase 创建 Env，Env 创建 Driver/Monitor，create 的 parent 参数为当前父组件对象句柄 this。
+
+### Q7. build_phase 的遍历顺序？
+
+**参考回答：** 自顶向下，父组件先构建并创建子组件，UVM 自动调用子组件 build_phase；无需手动调用 main_phase。
+
+### Q8. Monitor 的 forever 为什么不会使仿真永远运行？
+
+**参考回答：** Monitor 不持有 objection，Driver 释放最后的 objection 后对应 task phase 满足结束条件，UVM 终止该阶段未结束的进程。正式项目通常由 Test/Sequence 流程控制生命周期。
+
+### Q9. config_db 如何区分同名 vif？
+
+**参考回答：** 按类型、组件作用域和 field name 查找；drv 与 mon 的路径不同，分别获取 input_if 与 output_if。错误绑定同类型接口仍能 get 成功，UVM 不检查业务语义。
+
+### Q10. 为什么 Driver 15ns 发送、Monitor 30ns 才采集？
+
+**参考回答：** Driver 在15ns上升沿用 NBA 更新输入，DUT 在25ns捕获并更新输出，Monitor 在30ns下降沿采集；错接输入则20ns采集。
+
+### Q11. UVM_ERROR 为0就能证明 DUT 正确吗？
+
+**参考回答：** 不能。它只说明没有报告相应错误；本日没有数据比较器，8笔错误虽被 Monitor 采集但不能自动报告。最终错误统计截图未完整显示。
+
+### Q12. Reference Model 与 Scoreboard 分别做什么？
+
+**参考回答：** 参考模型依据独立规格与实际输入计算预期结果，Scoreboard 匹配预期/实际事务并比较。不能用 DUT 输出直接作为 Golden，否则可能掩盖错误。
+
+### Q13. uvm_driver 自带的两个端口有什么用途？
+
+**参考回答：** seq_item_port 用于与 Sequencer 进行请求/响应握手，rsp_port 为可用于发送响应的 analysis port。本日没有连接使用。

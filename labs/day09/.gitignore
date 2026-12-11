@@ -1,0 +1,12 @@
+simv*
+csrc/
+*.log
+*.vcd
+*.fsdb
+*.key
+*.bak
+*.daidir/
+verdiLog/
+novas.*
+exp_wrong_if/
+exp_dut_bug/
