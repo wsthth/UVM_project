@@ -275,3 +275,96 @@
 
 **参考回答：** sed -i 's/^[[:space:]]*output_if[[:space:]]*$/            input_if/' day9_uvm_env.sv 只替换除空白外仅有 output_if 的整行。^/$ 限定行首行尾，[[:space:]]* 匹配零个或多个空白。-i 原地修改且默认无备份。全局字符串替换可能误改接口实例声明和 DUT 端口连接。本项目 run_experiment.sh 在独立实验目录复制源码后修改，并用 grep 检查，保留正常版本。
 
+
+
+## Day 10：Agent、Reference Model、Scoreboard、TLM 与验证平台自检
+
+关联：[学习笔记](../notes/day10/README.md)、[实验结果](../labs/day10/results.md)。
+
+### Q1. Agent 的意义及 active/passive 区别？
+
+**参考回答：** 按接口或协议封装验证组件，方便管理复用。active 通常含 driver/sequencer/monitor；passive 只观察。本日还没有 sequencer。
+
+### Q2. 为什么 create 后设置 is_active 仍生效？
+
+**参考回答：** Factory create 调用构造函数，不自动执行 build_phase；父 Env build 完成后才由 UVM 自顶向下调度子 Agent build。
+
+### Q3. 为什么 Model 从 Input Monitor 取数据？
+
+**参考回答：** 依据 DUT 实际接口发生的事务预测，避免把未成功驱动或接受的计划激励当成真实输入；复杂协议应依据真实握手。
+
+### Q4. Reference Model 如何独立实现？
+
+**参考回答：** 根据规格预测正确功能，位宽、溢出、舍入、状态语义一致即可，不必复刻 RTL 硬件结构。独立实现避免共同错误；延迟要求另行检查。
+
+### Q5. analysis_port.write 与 blocking_get_port.get 的区别？
+
+**参考回答：** write 是零仿真时间的 function，广播对象句柄；get 是 task，FIFO 空时阻塞当前调用进程。
+
+### Q6. TLM analysis FIFO 的作用？
+
+**参考回答：** 缓存并解耦生产者消费者，提供 analysis_export 写入与 blocking_get_export 读取；不自动复制对象，也不自动解决事务匹配。
+
+### Q7. connect 调用方向和数据流向？
+
+**参考回答：** 生产者 ap.connect(fifo.analysis_export)，消费者 port.connect(fifo.blocking_get_export)；get 方法调用从消费者到 FIFO，数据从 FIFO 到消费者。
+
+### Q8. build_phase 与 connect_phase 为何分开？
+
+**参考回答：** build 自顶向下创建组件和端口，connect 自底向上建立连接；Env 连接时子组件已完成创建和内部连接。
+
+### Q9. Agent.ap 与 mon.ap 的连接？
+
+**参考回答：** 教材采用 ap=mon.ap 的句柄共享，课堂使用独立父级 analysis_port 与 mon.ap.connect(ap) 的层次连接，外部可只依赖 Agent 的端口。
+
+### Q10. write 是否自动深拷贝？
+
+**参考回答：** 不复制对象；若每次创建新对象且发布后不修改可直接发送，若复用/修改则需要合适的复制策略；嵌套对象需关注 copy 配置。
+
+### Q11. 为什么 Reference Model create 后 copy？
+
+**参考回答：** 避免句柄别名；修改预测对象不改变输入。本例 data 是值字段，field_int 支持 copy/compare。
+
+### Q12. 为何 Scoreboard 缓存 Expected？
+
+**参考回答：** Expected/Actual 不一定同时到达；按顺序一对一配对。教材 fork 收发，课堂用两个 FIFO 顺序阻塞 get；乱序 DUT 需 ID 等匹配。
+
+### Q13. compare() 与 MISCMP/uvm_error 的关系？
+
+**参考回答：** compare 返回是否一致，UVM comparer 可报告 MISCMP；本例 actual.compare(expect) 的 lhs 是实际值，rhs 是预期值；SCB 自己调用 uvm_error 并累计 fail_count。
+
+### Q14. uvm_error 是否立即终止？
+
+**参考回答：** 默认通常报告并继续；uvm_fatal 默认报告并结束。报告动作和 quit count 可配置。
+
+### Q15. 为什么 accepted_count == 7 抑制第8笔？
+
+**参考回答：** 计数器从0开始，NBA 在后续区域更新，Active 中判断仍为旧值7。第8笔输出 valid 被拉低，数据仍可更新。
+
+### Q16. 为什么 PASS=7 FAIL=0 仍然失败？
+
+**参考回答：** fail_count 仅统计已比对的数据不一致；未收到的事务没有比较，check_phase 必须检测数量与未匹配事务。
+
+### Q17. 三个 FIFO 都空，是否意味着比较全部完成？
+
+**参考回答：** 不一定。已取出 Expected 后正在 get Actual 时，FIFO 可以为空，pending_expected=1 表明尚未完成匹配。
+
+### Q18. 阻塞 get 或 forever 为什么不阻止结束？
+
+**参考回答：** 只阻塞当前进程。Driver drop 最后 objection 后 UVM 结束 task phase 并终止未完成任务；组件对象保留，check/report 仍能读取成员变量。
+
+### Q19. 编译宏和运行 plusarg 有何区别？
+
+**参考回答：** +define+DUT_BUG 编译预处理选择 RTL 分支，需重编译；+WRONG_MON_IF 仿真时被 $test$plusargs 读取，可不重编译切换。
+
+### Q20. 为何正确计数和零错误不代表 DUT 正确？
+
+**参考回答：** Monitor 错接输入时，比较的两条路径都源自输入，未观察真实输出；参考模型与 DUT 共错同样可能漏检。
+
+### Q21. 如何验证验证平台本身？
+
+**参考回答：** 定向已知答案、错误注入（数据错误/缺失/重复等）、波形日志交叉核对连接与时序、独立参考模型、SVA、随机回归；随机种子不能替代结构正确性。
+
+### Q22. TLM FIFO 与硬件 FIFO 的区别？
+
+**参考回答：** TLM FIFO 是仿真对象缓冲区，不需要 DUT 时钟；有数据时 get/copy/write 可在同一仿真时间内完成。

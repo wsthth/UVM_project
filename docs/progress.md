@@ -4,7 +4,7 @@
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
 - **当前阶段：** Day 10 — 第二周：UVM 基础
-- **当前进度：** 9 / 28 天完成（第一周 7/7，第二周 2/7）
+- **当前进度：** 10 / 28 天完成（第一周 7/7，第二周 3/7）
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
@@ -14,7 +14,8 @@
 - **Day 7 状态：** 已完成（理论88/100；正常 DUT 40/40 PASS；假满注入检测5次错误；Verdi Tcl 自动加载；seed 1～5 全PASS；种子对照实验用户确认完成）
 - **Day 8 状态：** 已完成（最简单 UVM 平台与 Driver；Objection、Config DB 错误注入；日志 verbosity 实验由用户报告完成；随堂测试 85/100）
 - **Day 9 状态：** 已完成（理论100/100；两组思考题各40/40；正常、错接接口、DUT错误注入三组实测完成）
-- **下一讲：** Day 10 — 第 2.3 节：Agent、Reference Model、Scoreboard
+- **Day 10 状态：** 已完成（考核268/300；四组实验操作完成，正常/翻转/错接最终统计待补核验）
+- **下一讲：** Day 11 — 第 2.4 节：Sequence、Sequencer、Driver 握手
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -41,8 +42,22 @@
 - **Day 9 笔记：** [notes/day09/README.md](../notes/day09/README.md)
 - **Day 9 源码：** [labs/day09/day9_uvm_env.sv](../labs/day09/day9_uvm_env.sv)
 - **Day 9 实测结果：** [labs/day09/results.md](../labs/day09/results.md)
+- **Day 10 笔记：** [notes/day10/README.md](../notes/day10/README.md)
+- **Day 10 源码：** [labs/day10/day10_uvm_scoreboard.sv](../labs/day10/day10_uvm_scoreboard.sv)
+- **Day 10 实测结果：** [labs/day10/results.md](../labs/day10/results.md)
 - **FIFO 项目：** [projects/fifo/README.md](../projects/fifo/README.md)
 - **实测结果：** [projects/fifo/sv_tb/results.md](../projects/fifo/sv_tb/results.md)
+
+## Day 10 实操与考核记录（2026-12-11）
+
+- Agent active/passive、Reference Model 独立预测、Scoreboard 自动比较，三条 TLM FIFO，copy/compare，build/connect/check/report、Objection。核对配套源码2.3.4～2.3.7，未核对PDF正文。
+- 正常波形8/8一致，125ns结束，部分PASS日志；DUT XOR 01 注入至少3条完整FAIL及第四笔MISCMP；两组最终统计待核验。
+- DROP_LAST 实测8入7出，Compared=7 PASS=7 FAIL=0，UVM_ERROR=2、FATAL=0，125ns结束；一笔遗漏触发两条错误。
+- 错接输出Monitor到输入并注入DUT XOR 01：波形8笔错误，预计8 PASS 漏检，最终SCB日志未提供。区分实测波形和推导结果。
+- 理论93/100，实验一46/50、二50/50、三30/50、四49/50，总268/300；新增22道面试题。重点复习NBA旧值、phase结束与阻塞get。
+- 源码按课堂版整理未与VM逐字核对，脚本封装未独立复测；补取日志命令见结果记录。教学及实验操作完成，进度10/28，下一讲Day11。
+
+---
 
 ## Day 9 实操与考核记录（2026-12-11）
 
