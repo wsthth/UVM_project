@@ -368,3 +368,24 @@
 ### Q22. TLM FIFO 与硬件 FIFO 的区别？
 
 **参考回答：** TLM FIFO 是仿真对象缓冲区，不需要 DUT 时钟；有数据时 get/copy/write 可在同一仿真时间内完成。
+
+### Q23. 为什么 Model 主动 connect FIFO，数据却从 FIFO 流向 Model？（重点）
+
+**参考回答：** connect 建立方法调用关系，不传输数据。Model 的 blocking_get_port 连接 FIFO 的 blocking_get_export，调用 port.get(tr) 时由 Model 发起调用，get 的 output 参数将取出的事务句柄传回 Model，因此数据流向与方法调用方向相反。Monitor 的 analysis_port.write(tr) 则是 input 参数推送，调用与数据流向一致。类似 mailbox 的 put/get。
+
+**追问：** FIFO 空时 get 会怎样？仅调用 get 的进程阻塞，其他仿真进程继续；write 不等待消费者，analysis FIFO 无界缓存。不引入固定硬件时钟延迟。
+
+### Q24. ap = mon.ap 和 mon.ap.connect(ap) 有何本质区别？（重点）
+
+**参考回答：** 前者是 SystemVerilog 对象句柄赋值，两个变量引用 Monitor 创建的同一个端口对象，不改变其层次归属，也不建立独立端口连接；后者是 UVM TLM 层次化连接，Monitor 和 Agent 各自 new 端口，两个独立对象建立调用关系。教材采用前者，本仓库 Day10 采用后者。
+
+**追问：** 为什么不让 Env 直接写 i_agt.mon.ap.connect(...)？可直接连接，但 Env 会依赖 Agent 内部层次及名称；向外暴露 Agent.ap 可以降低耦合。三种方式的代码与对象数量对比见 Day10 笔记。
+
+### Q25. 如果 Agent.ap 未 new 且没有执行 ap = mon.ap，Env 能否连接？
+
+**参考回答：** 不能，Agent.ap 未初始化为有效对象句柄，调用 connect 会发生空句柄访问错误。此时如果 Monitor.ap 已创建，可以直接通过 i_agt.mon.ap 连接，但破坏 Agent 对内部结构的封装。build 自顶向下，connect 自底向上，保证上层连接前子组件完成必要初始化与内部连接。
+
+### Q26. Agent 先 new ap，再 ap = mon.ap 是否合理？原对象会怎样？
+
+**参考回答：** 如果采用句柄共享方式，不需要先 new Agent.ap。Monitor 和 Agent 各 new 一次本来产生两个对象，后续句柄赋值让 Agent.ap 指向 Monitor 的端口，原对象不再由 Agent.ap 引用。不能据此认为原对象立即销毁，UVM 内部端口代理及组件层次仍可能持有引用，留下冗余端口。需要独立端口时应保留两个对象并使用 mon.ap.connect(ap)，不混用两种模式。
+
