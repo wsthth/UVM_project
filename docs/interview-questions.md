@@ -244,3 +244,34 @@
 ### Q13. uvm_driver 自带的两个端口有什么用途？
 
 **参考回答：** seq_item_port 用于与 Sequencer 进行请求/响应握手，rsp_port 为可用于发送响应的 analysis port。本日没有连接使用。
+
+### Q14. uvm_monitor 的继承关系与组件树中的 parent 有何区别？
+
+**参考回答：** my_monitor extends uvm_monitor 描述类继承，获得 UVM Monitor 基类功能；parent 描述具体组件实例在组件树中的父子关系。本例 mon 的父实例是 env，但其父类为 uvm_monitor。super.new(name,parent) 调用父类构造函数并初始化组件基础信息；uvm_component_utils 提供 Factory 注册支持，不直接创建实例。
+
+**追问：** 只继承 uvm_monitor 是否自动监测信号？不会，仍需获取有效虚接口并实现采集代码。
+
+### Q15. build_phase 为什么写成 virtual function void？super.build_phase(phase) 有什么作用？
+
+**参考回答：** virtual 使 UVM 可动态调用重写的回调，function 不消耗仿真时间，void 无返回值。phase 是阶段对象句柄。UVM 自动调用 build_phase；super.build_phase 调用父类既有构建逻辑，包括适用的自动配置处理，不是重新构造父组件或启动新阶段。
+
+### Q16. uvm_config_db::get 的四个参数和返回值分别是什么？（重点）
+
+**参考回答：** cntxt 是组件查找上下文，inst_name 是相对实例路径，field_name 是查找配置的字段字符串，value 是接收配置值的 inout 变量。get 返回 bit，1 为找到配置，0 为未找到。本例 get(this,"","vif",vif) 针对当前组件查找同类型 vif 配置。
+
+**易错点：** 第三个参数 "vif" 与第四个参数 vif 是不同概念；第四个变量名称不影响查找。
+
+### Q17. set(null,"*","hello",intf) 能否通过 get(this,"","hello",world) 获取？为什么？（错题订正）
+
+**参考回答：** 假设配置和变量类型都是 virtual my_if 且作用域匹配，可以。world 接收 intf 的引用，可通过 world.data 访问接口；不创建新 interface。类型、作用域、字段名需要匹配，intf 与 world 的名称无须一致。
+
+**追问：** 改用 get(this,"","vif",world) 会怎样？若只有上述 hello 配置，则字段不匹配，get 返回0。若用 uvm_config_db#(int) 查找，也因类型不匹配而失败。
+
+### Q18. config_db::get 返回1是否证明虚接口连接完全正确？如何排查？
+
+**参考回答：** 不证明。返回1只表示找到匹配配置，仍可能存入 null 或绑定同类型的错误接口。必要时检查 vif == null，核对 set 的实例路径及实际传入的接口；可结合 UVM 配置跟踪、组件树和波形判断。本例 mon 错接 input_if 后依然成功获取8笔数据，但观察时间从30ns提前到20ns，失去对 DUT 输出的独立监测能力。
+
+### Q19. 如何用 sed 精确修改一行，为什么不全局替换 output_if？
+
+**参考回答：** sed -i 's/^[[:space:]]*output_if[[:space:]]*$/            input_if/' day9_uvm_env.sv 只替换除空白外仅有 output_if 的整行。^/$ 限定行首行尾，[[:space:]]* 匹配零个或多个空白。-i 原地修改且默认无备份。全局字符串替换可能误改接口实例声明和 DUT 端口连接。本项目 run_experiment.sh 在独立实验目录复制源码后修改，并用 grep 检查，保留正常版本。
+
