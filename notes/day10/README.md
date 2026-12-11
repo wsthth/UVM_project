@@ -43,7 +43,7 @@ Driver 驱动 input_if；Input Monitor 独立采样真实输入，经第一 FIFO
 ### 实验一 46/50
 |题目|原始回答|得分|标准答案与订正|
 |---|---|---:|---|
-|为什么只有 Input Agent 有 Driver？|output agent只需要monitor|8/10|Factory create 调用构造函数，不自动执行 build_phase；父 Env build 完成后才由 UVM 自顶向下调度子 Agent build。 判断 get_is_active()。|
+|为什么只有 Input Agent 有 Driver？|output agent只需要monitor|8/10|i_agt 设置为 UVM_ACTIVE，o_agt 为 UVM_PASSIVE；Agent build_phase 仅在 get_is_active()==UVM_ACTIVE 时创建 drv，两种模式均创建 mon。本日尚无 sequencer。|
 |write 自动复制吗？|不会，要自己复制，要进行深拷贝|9/10|不复制对象；若每次创建新对象且发布后不修改可直接发送，若复用/修改则需要合适的复制策略；嵌套对象需关注 copy 配置。|
 |为何不直接句柄赋值？|会改变输入值，可能导致错误|10/10|避免句柄别名；修改预测对象不改变输入。本例 data 是值字段，field_int 支持 copy/compare。|
 |Actual FIFO 空时 get？|阻塞等待呀|10/10|write 是零仿真时间的 function，广播对象句柄；get 是 task，FIFO 空时阻塞当前调用进程。|
@@ -53,9 +53,9 @@ Driver 驱动 input_if；Input Monitor 独立采样真实输入，经第一 FIFO
 |---|---|---:|---|
 |为何编译宏需要重编译？|因为宏定义再代码里面，需要重新进行编译|10/10|+define+DUT_BUG 编译预处理选择 RTL 分支，需重编译；+WRONG_MON_IF 仿真时被 $test$plusargs 读取，可不重编译切换。|
 |Input Monitor 数据会变吗？|不会呀，output monitor的才会变|10/10|本例注入只改变输出数据，输入不变。|
-|Golden 受 DUT BUG 影响吗？|不会呀，走的两条路径，不会影响的|10/10|根据规格预测正确功能，位宽、溢出、舍入、状态语义一致即可，不必复刻 RTL 硬件结构。独立实现避免共同错误；延迟要求另行检查。|
+|Golden 受 DUT BUG 影响吗？|不会呀，走的两条路径，不会影响的|10/10|本例 Model 根据 Input Monitor 的真实输入独立 copy 预测，DUT XOR 01 仅改变输出，因此 Golden 不随该注入变化。|
 |uvm_error 后继续比较吗？|会的|10/10|默认通常报告并继续；uvm_fatal 默认报告并结束。报告动作和 quit count 可配置。|
-|参考模型也 XOR 01 能检出吗？|不能，这就体现refercen model写的时候要独立的写，否则会和DUT有一样的错误导致检测不出来|10/10|Monitor 错接输入时，比较的两条路径都源自输入，未观察真实输出；参考模型与 DUT 共错同样可能漏检。|
+|参考模型也 XOR 01 能检出吗？|不能，这就体现refercen model写的时候要独立的写，否则会和DUT有一样的错误导致检测不出来|10/10|本例若 Golden 也错误地 XOR 01，预测与错误实际输出一致，数据比较无法检测该缺陷；参考模型应独立依据规格。|
 ### 实验三 30/50
 |题目|原始回答|得分|标准答案与订正|
 |---|---|---:|---|
@@ -163,6 +163,129 @@ Monitor 错接输入时，比较的两条路径都源自输入，未观察真实
 ### 22. TLM FIFO 与硬件 FIFO 的区别？
 
 TLM FIFO 是仿真对象缓冲区，不需要 DUT 时钟；有数据时 get/copy/write 可在同一仿真时间内完成。
+
+
+## 补充精读：TLM 方法调用方向、Agent 端口封装及对象句柄
+
+本节记录用户在 Day10 独立对话中提出的问题与两轮实际考核，不覆盖原268/300，也不把未作答的题计入成绩。代码行号对应当前仓库 day10_uvm_scoreboard.sv（补充时版本）；教材做法与课堂做法明确区分。
+
+### 用户主动提问一：“这里我没听懂”——为什么 Model 的连接方向与数据方向相反？
+
+课堂图中简写为：
+
+```systemverilog
+mdl.port.connect(fifo.blocking_get_export);
+```
+
+真实工程第244～249行使用三个具名 FIFO：
+```systemverilog
+i_agt.ap.connect(agt_mdl_fifo.analysis_export);
+mdl.port.connect(agt_mdl_fifo.blocking_get_export);
+mdl.ap.connect(mdl_scb_fifo.analysis_export);
+scb.exp_port.connect(mdl_scb_fifo.blocking_get_export);
+o_agt.ap.connect(agt_scb_fifo.analysis_export);
+scb.act_port.connect(agt_scb_fifo.blocking_get_export);
+```
+
+connect 建立 TLM 接口的方法调用关系，不是把数据立刻传过去。调用侧 port 连接到提供或转接相应接口的一侧；UVM analysis FIFO 的 analysis_export 实际为 uvm_analysis_imp，blocking_get_export 是继承的 get_peek 实现接口视图，名称中的 export 不代表它一定是 uvm_*_export 类。
+
+联系 Day5 mailbox：
+
+```systemverilog
+mailbox #(int) mbx = new();
+int data;
+mbx.put(100);  // 生产者调用
+mbx.get(data); // 消费者调用，data 得到 100
+```
+
+Driver 调用 mailbox.get，方法调用方向 Driver -> mailbox，数据方向 mailbox -> Driver。TLM blocking get 同理。
+
+本仓库 my_model（145～169行）声明 uvm_blocking_get_port #(my_transaction) port，build_phase 创建端口；main_phase 内 port.get(input_tr)，创建 expect_tr 并 copy(input_tr) 后 ap.write(expect_tr)。透传规格下输入数据值等于期望输出。get 可简化理解为 task get(output my_transaction tr)，出参使取出的对象句柄返回到调用者。假设 FIFO 缓存 A5/B6/C7，则一次 get 取走 A5，B6/C7 留在 FIFO 中；若为空则阻塞当前调用进程，生产者和其他进程仍可继续。write 是 function，不等待接收者执行 get；analysis FIFO 为无界缓冲，写入/读取传递句柄而不自动深拷贝。
+
+| 对比 | Push | Pull |
+|---|---|---|
+| 连接 | i_agt.ap.connect(agt_mdl_fifo.analysis_export) | mdl.port.connect(agt_mdl_fifo.blocking_get_export) |
+| 方法 | write(tr)，input 参数 | get(tr)，output 参数 |
+| 主动调用者 | Monitor（经 Agent 层次端口） | Model |
+| 方法调用方向 | Monitor -> FIFO | Model -> FIFO |
+| 数据流向 | Monitor -> FIFO | FIFO -> Model |
+| 阻塞 | write 不消耗仿真时间 | FIFO 空时 get 阻塞当前进程 |
+
+```text
+实际数据流：Input Monitor --> FIFO --> Model
+方法调用流：Input Monitor --> FIFO <-- Model
+                            write / get
+```
+
+其余两个 FIFO 也是同样机制；Scoreboard 用 exp_port.get 和 act_port.get 拉取两路事务。FIFO 解耦生产与消费，不引入固定硬件时钟延迟，不负责自动匹配。
+
+此问题后的四道理解测试没有收到独立作答，保留为复习题：1 谁主动调用 get（Model）；2 数据方向（FIFO 到 Model）；3 空 FIFO 时（get 阻塞当前进程）；4 为什么两条 connect 都指向 FIFO 而数据方向不同（write 的 input 与 get 的 output 参数及调用角色不同）。原理论考核末题已有用户相关回答和10/10成绩，不重复评分。
+
+### 用户主动提问二：“没看懂”——教材 Agent 中 ap = mon.ap
+
+课堂讲解的教材形式：
+```systemverilog
+function void my_agent::connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    ap = mon.ap;
+endfunction
+```
+
+Monitor 声明 uvm_analysis_port #(my_transaction) ap 并在 build_phase 中 ap = new("ap", this)。Agent 声明同类型 ap，但教材句柄共享方式下不需要创建独立端口。ap = mon.ap 等价于 this.ap = mon.ap，只复制句柄：执行前 Agent.ap 为 null，执行后两个句柄引用同一个 Monitor 所创建的端口对象。没有创建新对象，也没有建立两个独立端口的 TLM 连接。端口对象的原有层次归属仍为 Monitor。
+
+```text
+Monitor.ap ----+
+               +--> 同一个 analysis_port 对象
+Agent.ap ------+
+```
+
+联系 Day2：packet p1; packet p2; p1 = new(); p2 = p1; 两个变量引用同一对象。通过 Agent.ap 执行 connect 与通过 Monitor.ap 执行 connect 操作的是同一个对象；Monitor 随后 ap.write(tr) 可到达已连接的 FIFO。Env 不必知道 Agent 内部 Monitor 名称，降低层次耦合。
+
+三种实现对比（以下各方式独立，不能混用）：
+
+| 对比 | 直接访问子端口 | 教材句柄赋值 | 课堂层次连接 |
+|---|---|---|---|
+| Agent 中的 ap | 无须声明 | 声明，不 new | 声明并 new |
+| Agent connect_phase | 无内部端口连接 | ap = mon.ap | mon.ap.connect(ap) |
+| Env connect_phase | i_agt.mon.ap.connect(fifo.analysis_export) | i_agt.ap.connect(fifo.analysis_export) | i_agt.ap.connect(fifo.analysis_export) |
+| 端口对象数量（每个 Agent，含其 Monitor） | 1 | 1 | 2 |
+| Env 对内部 mon 的依赖 | 有 | 无 | 无 |
+| 机制 | 直接访问 | 句柄别名 | 子 port 到父 port 的层次连接 |
+
+真实 Day10 源码第97行 Monitor new ap，第134行 Agent new ap，第141行 mon.ap.connect(ap)，第244/248行 Env 将 Agent.ap 接至 FIFO。课堂采用第三种，不是教材第二种。实际对象链：
+
+```text
+Monitor.ap (独立对象) -> Agent.ap (独立对象) -> FIFO.analysis_export
+```
+
+build_phase 自顶向下创建，connect_phase 自底向上连接，故 Env 连接时 Agent 已完成内部连接；仅句柄赋值也需在上层使用前完成。若教材方式删除 ap = mon.ap 且未另行初始化，Agent.ap 为 null，调用 connect 造成空句柄访问；可直接使用已初始化的 i_agt.mon.ap，但会暴露内部结构。若先 new 再赋值 ap = mon.ap，Agent.ap 原来的对象不再由此句柄引用，不保证立即销毁：UVM 内部的端口代理/组件层次仍可能保有引用，可能留下冗余未连接端口。不需要将该写法当作创建端口的标准步骤。
+
+### 端口封装基础测试（100/100）
+
+| 题目 | 用户原始回答 | 标准答案及解析 | 得分 |
+|---|---|---|---:|
+| 1. ap = mon.ap 是否创建新的 analysis_port？ | 否 | 否，只复制句柄。 | 25/25 |
+| 2. 赋值后 Agent.ap 与 Monitor.ap 是否引用同一对象？ | 是 | 是。 | 25/25 |
+| 3. 为什么声明 Agent.ap 而不让 Env 直接访问 i_agt.mon.ap？ | 这就涉及到封装了，减少耦合性 | 封装内部组件，降低 Env 对内部层次和命名的依赖。 | 25/25 |
+| 4. 删除句柄赋值且 Agent.ap 未初始化，i_agt.ap.connect 能否成功？ | 不能吧，如果能只能和monitor连接 | 不能，Agent.ap 为 null；可直接使用已初始化的 i_agt.mon.ap 连接。 | 25/25 |
+
+原始完整回答：“1 否  2 是  3 这就涉及到封装了，减少耦合性  4 不能吧，如果能只能和monitor连接”。
+
+### 端口句柄赋值进阶测试（100/100）
+
+前提：Monitor 已 new 自己的 ap；Agent 在 build_phase 执行 ap = new("ap", this)，connect_phase 又执行 ap = mon.ap。
+
+| 题目 | 用户原始回答 | 标准答案及解析 | 得分 |
+|---|---|---|---:|
+| 1. 一共创建了几个 analysis_port 对象？ | 2个 | 两个独立对象。 | 25/25 |
+| 2. 再赋值后 Agent.ap 指向哪个对象？ | 指向monitor的 | Monitor 所创建的对象。 | 25/25 |
+| 3. Agent.ap 是否还引用原来自己 new 的对象？ | 不会了 | 不再引用，不能推断对象立即销毁。 | 25/25 |
+| 4. 此写法是否必要，为什么？ | 我认为没必要，new出来的没用到 | 不必要，原对象对当前通信链冗余，可能仍有 UVM 内部引用。 | 25/25 |
+
+原始完整回答：“2个   指向monitor的   不会了    我认为没必要，new出来的没用到”。
+
+两轮均为独立100/100。已掌握对象创建、句柄指向与 TLM 连接三个不同层次；关联 Day2 句柄赋值、Day3 封装、Day9 组件层次及 Day10 TLM。面试新增 Q23～Q26 见累计题库，原 Q5～Q9 保留。
+
 
 ## 下一步
 Day10 教学、四组实验操作及考核完成，实验一/二/四的完整日志统计待补充核验。进入原计划 Day11：2.4 Sequence、Sequencer、Driver 握手，不提前标记 Day11 完成。
