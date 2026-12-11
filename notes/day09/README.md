@@ -113,5 +113,159 @@ Driver 在15ns上升沿用 NBA 更新输入，DUT 在25ns捕获并更新输出�
 
 seq_item_port 用于与 Sequencer 进行请求/响应握手，rsp_port 为可用于发送响应的 analysis port。本日没有连接使用。
 
+
+## 补充学习记录：Monitor 代码精读与 config_db 错题订正
+
+来源：用户在独立对话中对 Day 9 相关代码的逐行提问及作答。下列三轮补充考核独立于原有180/180，不覆盖、不重新计算原成绩。Monitor 基础框架五道选择题曾提供，但此对话未收到可核验的提交答案，保留为复习题，不编造分数。
+
+### 用户提问一：“这个代码怎么理解”——Monitor 的类定义
+
+```systemverilog
+class my_monitor extends uvm_monitor;
+    virtual my_if vif;
+    `uvm_component_utils(my_monitor)
+    function new(
+        string name = "my_monitor",
+        uvm_component parent = null
+    );
+        super.new(name, parent);
+    endfunction
+endclass
+```
+
+| 代码 | 作用 |
+|---|---|
+| extends uvm_monitor | 继承 UVM Monitor 基类，获得组件管理机制；实际监测行为仍需自行实现 |
+| virtual my_if vif | 声明能够引用现有 my_if 静态接口实例的虚接口变量；不是创建新接口 |
+| uvm_component_utils(my_monitor) | 提供 Factory 类型注册及类型代理等支持，不直接创建组件对象 |
+| name | 实例名称，例如 create("mon", this) 时为 mon，并非类名 |
+| parent | 父组件句柄，建立组件层次关系 |
+| super.new(name, parent) | 调用父类构造函数，初始化 UVM 组件基础信息与父子关系 |
+
+继承关系与组件父子关系不同：my_monitor 继承 uvm_monitor，而本工程中 mon 的父组件实例是 env。virtual interface 的 virtual 与虚方法的 virtual 作用不同。仅有上述定义还不能自动监测信号，需要获取有效接口并编写采集任务。
+
+复习题（无作答记录）：父类是谁（uvm_monitor）；虚接口用途（访问已有接口）；注册宏作用（Factory 注册支持）；super.new 的用途（调用父类构造函数）；仅上述框架能否采集（不能）。
+
+### 用户提问二：“分析这个代码”——build_phase 与 config_db
+
+```systemverilog
+virtual function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    if (!uvm_config_db#(virtual my_if)::get(
+        this, "", "vif", vif
+    )) begin
+        `uvm_fatal("MON", "Cannot get virtual interface")
+    end
+endfunction
+```
+
+此为课堂精读版本；仓库实际源码使用无 begin/end 的单语句 if，fatal 文本为 Cannot get vif，功能一致。
+
+- virtual 支持动态绑定与子类重写；function void 不消耗仿真时间且无返回值；phase 是当前阶段对象句柄，UVM 自动调用组件的 build_phase。
+- super.build_phase(phase) 调用父类构建阶段方法，保留父类已有处理（包括适用的自动配置处理），并非重新创建父组件或重新启动阶段。
+- uvm_config_db#(virtual my_if) 为参数化配置数据库类，:: 调用类作用域中的静态 get 方法。也可用其他数据类型如 int、string、配置对象。
+- UVM 1.2 的 get 原型：static function bit get(uvm_component cntxt, string inst_name, string field_name, inout T value)；返回1表示找到配置，返回0表示未找到。
+- !get() 将返回值取反，失败时进入 if 并调用 uvm_fatal，默认终止仿真。找到配置不代表所存虚接口一定非 null；实际工程可进一步检查 vif == null，也不能仅凭 get 成功认定接口语义正确。
+
+| 参数 | 当前代码 | 含义 |
+|---|---|---|
+| cntxt | this | 当前 Monitor 实例句柄，提供查找上下文 |
+| inst_name | "" | 不附加相对路径，针对当前组件 |
+| field_name | "vif" | 配置字段名称（字符串），用于查找 |
+| value | vif | 接收配置数据的变量（inout），不是字段名称字符串 |
+
+本仓库 day9_uvm_env.sv 的真实连接关系（精确路径，而非通配符教学示例）：
+
+```systemverilog
+// top_tb，在 run_test("my_test") 之前
+uvm_config_db#(virtual my_if)::set(
+    null, "uvm_test_top.env.drv", "vif", input_if
+);
+uvm_config_db#(virtual my_if)::set(
+    null, "uvm_test_top.env.mon", "vif", output_if
+);
+```
+
+```text
+top_tb.input_if  -> config_db (uvm_test_top.env.drv, "vif") -> drv.vif
+top_tb.output_if -> config_db (uvm_test_top.env.mon, "vif") -> mon.vif
+```
+
+类型、目标作用域、配置字段名称需要匹配；set 的数据来源变量与 get 的接收变量名称不要求相同。set 的第四参数传入数据，get 的第四参数接收数据。get 不创建接口，也不复制接口内部硬件信号。
+
+采样代码须以仓库真实实现为准：my_monitor.main_phase 使用 @(negedge vif.clk)，且 vif.rst_n && vif.valid 时采样，先检查 $isunknown(vif.data)，再创建 my_transaction 对象、赋值 tr.data、累加 received_count 并打印。此前讲解中简化的 posedge 示例仅演示访问虚接口，不是 Day 9 实际采样边沿。report_phase 检查8笔数量，尚无 analysis_port/Scoreboard 内容比对。
+
+### config_db 基础测试（90/100）
+
+用户原始回答：
+
+> 1 UVM自动调用   2 调用父类的构建阶段方法  3  组件上下文、相对实例路径、配置数据库中的字段名称，相当于查找数据时使用的 Key（键）、类中声明的成员变量名称   4  不可以，名称不一样，intf和vif   5  不会，他只是起连接作用
+
+| 题目 | 原始答案 | 标准答案与订正 | 得分 |
+|---|---|---|---:|
+| 1. build_phase 手动还是自动调用？ | UVM自动调用 | UVM 框架自动调用。 | 20/20 |
+| 2. super.build_phase(phase) 的作用？ | 调用父类的构建阶段方法 | 正确，保留父类构建处理。 | 20/20 |
+| 3. get(this, "", "vif", vif) 四个参数？ | 组件上下文、相对实例路径、配置数据库中的字段名称，相当于查找数据时使用的 Key（键）、类中声明的成员变量名称 | 前三项正确；第四项应明确是接收配置值的变量，不仅是名称。 | 18/20 |
+| 4. set(null,"*","interface_handle",intf)，get(this,"","vif",vif) 能否找到？ | 不可以，名称不一样，intf和vif | 不能；原因是字段字符串 interface_handle 与 vif 不匹配，而不是接口实例和接收变量命名不同。 | 12/20 |
+| 5. get 成功是否创建新 Interface？ | 不会，他只是起连接作用 | 不创建，只取得已有实例引用。 | 20/20 |
+
+### config_db 第一轮巩固测试（75/100）
+
+前提：只有 set(null, "*", "bus_if", intf) 一条 virtual my_if 类型的配置，相关变量声明正确、每个 get 独立执行。
+
+用户原始回答：“1 可以，其他不行”
+
+| 题目 | 用户答案 | 标准答案及理由 |
+|---|---|---|
+| 1. uvm_config_db#(virtual my_if)::get(this,"","bus_if",vif) | 可以 | 可以：类型、路径、字段名匹配 |
+| 2. uvm_config_db#(virtual my_if)::get(this,"","vif",vif) | 不可以 | 不可以：字段名不同 |
+| 3. uvm_config_db#(int)::get(this,"","bus_if",num) | 不可以 | 不可以：配置类型不同 |
+| 4. virtual my_if abc; uvm_config_db#(virtual my_if)::get(this,"","bus_if",abc) | 不可以 | 可以：abc 是同类型接收变量，变量名不参与查找 |
+
+3/4 正确，每题25分。易错点：第三参数是查找配置的字符串，第四参数是接收配置数据的变量。通过普通 output 函数参数示例解释 a、b、c 可以接收相同值，变量名称不影响传递；config_db get 实际为 inout。
+
+### config_db 第二轮巩固测试（100/100）
+
+```systemverilog
+// Top，教学例
+uvm_config_db#(virtual my_if)::set(null, "*", "hello", intf);
+// Monitor
+virtual my_if world;
+uvm_config_db#(virtual my_if)::get(this, "", "hello", world);
+```
+
+用户原始回答：“可以  指向intf  可以”。
+
+| 题目 | 用户回答 | 标准答案 |
+|---|---|---|
+| 1. 能否成功获取配置？ | 可以 | 可以 |
+| 2. world 最终指向哪个实际接口？ | 指向intf | intf |
+| 3. 能否通过 world.data 访问接口数据？ | 可以 | 可以（假设 intf 存在 data 信号且引用有效） |
+
+3/3 全部正确，课堂公布100/100。前两次错题完成订正。结论：配置字段名称用于查找，虚接口变量用于接收，静态 interface 实例包含实际信号。
+
+### 用户提问三：“这个是啥意思”——错接接口的 sed 命令
+
+```bash
+sed -i 's/^[[:space:]]*output_if[[:space:]]*$/            input_if/' day9_uvm_env.sv
+```
+
+| 部分 | 含义 |
+|---|---|
+| sed -i | 原地编辑目标文件，不自动备份 |
+| s/旧/新/ | 替换匹配内容 |
+| ^ 与 $ | 限定整行的起止 |
+| [[:space:]]* | 零个或多个空白字符 |
+| output_if | 匹配目标，必须是该行唯一非空白内容 |
+| 12个空格 + input_if | 替换整行，包括原来的缩进 |
+
+output_if、缩进后的 output_if 匹配；output_if.data、output_if,、my_if output_if(clk,rst_n);、// output_if 均不匹配。并非只替换第一处：文件内所有符合整行条件的行都会被处理。本仓库正常源码只有 Monitor 的 set 调用存在这样的独立一行。
+
+实际 run_experiment.sh 在 exp_wrong_if 内复制正常源码后再执行上述命令，不修改基线。使用 grep -A 4 '"uvm_test_top.env.mon"' day9_uvm_env.sv 检查配置。不要使用 s/output_if/input_if/g 全局替换，因为可能破坏接口实例声明和 DUT 端口连接。手工原地实验可预先 cp 备份；实验完成恢复。这里只修改传入 config_db 的接口引用，不修改查找字段、类型或目标路径。get 成功但 Monitor 接到 DUT 输入，已归档实测提前10ns（20ns vs 30ns）、仍接收8笔。这是验证环境连接错误，不代表 DUT 本身正确。
+
+### 新增面试复习题
+
+见 [累计面试题库 Day 9](../../docs/interview-questions.md#day-9transactionenvmonitor-与独立观测) Q14–Q19。新增的是知识点归档和原有代码解释，不新造仿真结果、不修改已实测源码或脚本。
+
 ## 结课
 理论与实操完成。下一讲按原计划 Day10：Agent、Reference Model、Scoreboard；为当前8位DUT加入独立输入/输出观测、参考预测与自动比对，再用错误注入证明检测能力。
