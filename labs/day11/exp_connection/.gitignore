@@ -1,0 +1,13 @@
+simv*
+csrc/
+*.log
+*.vcd
+*.fsdb
+*.key
+*.bak
+novas.*
+verdiLog/
+vcd2fsdbLog/
+normal/
+disconnect/
+guarded/
