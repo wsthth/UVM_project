@@ -3,8 +3,8 @@
 ## 当前状态
 
 - **正式学习计划：** [28 天 UVM 学习计划](study-plan.md)
-- **当前阶段：** Day 11 — 第二周：UVM 基础
-- **当前进度：** 10 / 28 天完成（第一周 7/7，第二周 3/7）
+- **当前阶段：** Day 12 — 第二周：UVM 基础
+- **当前进度：** 11 / 28 天完成（第一周 7/7，第二周 4/7）
 - **Day 1 状态：** 已完成（数据类型学习、VCS 仿真实践、`pop_back()` 修改实测、随堂测试 5/5）
 - **Day 2 状态：** 已完成（class、new、句柄、构造函数；VCS 仿真实践成功；理论测试 4/5，错题已讲解订正）
 - **Day 3 状态：** 已完成（继承、多态、virtual、深浅拷贝；两项 VCS 实验通过；教材 my_copy()/my_compare() 分析完成；最终考核 75/100）
@@ -15,7 +15,8 @@
 - **Day 8 状态：** 已完成（最简单 UVM 平台与 Driver；Objection、Config DB 错误注入；日志 verbosity 实验由用户报告完成；随堂测试 85/100）
 - **Day 9 状态：** 已完成（理论100/100；两组思考题各40/40；正常、错接接口、DUT错误注入三组实测完成）
 - **Day 10 状态：** 已完成（考核268/300；四组实验操作完成，正常/翻转/错接最终统计待补核验）
-- **下一讲：** Day 11 — 第 2.4 节：Sequence、Sequencer、Driver 握手
+- **Day 11 状态：** 已完成（四组实验操作完成；已评分164/200，实验二及四思考题保留复习，部分日志待核验）
+- **下一讲：** Day 12 — 第 2.5 节：base_test、测试用例启动
 - **Day 1 笔记：** [notes/day01/README.md](../notes/day01/README.md)
 - **Day 1 实验代码：** [labs/day01/day1_data_types.sv](../labs/day01/day1_data_types.sv)
 - **Day 2 笔记：** [notes/day02/README.md](../notes/day02/README.md)
@@ -45,8 +46,23 @@
 - **Day 10 笔记：** [notes/day10/README.md](../notes/day10/README.md)
 - **Day 10 源码：** [labs/day10/day10_uvm_scoreboard.sv](../labs/day10/day10_uvm_scoreboard.sv)
 - **Day 10 实测结果：** [labs/day10/results.md](../labs/day10/results.md)
+- **Day 11 笔记：** [notes/day11/README.md](../notes/day11/README.md)
+- **Day 11 实验源码与结果：** [labs/day11/README.md](../labs/day11/README.md)、[results.md](../labs/day11/results.md)
 - **FIFO 项目：** [projects/fifo/README.md](../projects/fifo/README.md)
 - **实测结果：** [projects/fifo/sv_tb/results.md](../projects/fifo/sv_tb/results.md)
+
+## Day 11 实操与考核记录（2026-12-12）
+
+- 教材2.4.1～2.4.3配套源码核对，Sequence、Sequencer、Driver四方法、显式start、default_sequence、Test Objection；未核对PDF正文。
+- 实验一波形8/8 AA B3 7F 9A 2F 60 C3 3F，205ns；第一笔0ns请求12ns授权、25ns完成、30ns比较，最终统计待补。
+- 实验二用户确认完成，alternate波形8笔AA/55一致，其他三种波形及最终统计未展示。
+- 实验三normal实测8 PASS、0 FAIL，165ns Sequence结束、170ns最后比较、205ns drop；skip/retry均12ns提交AA、25ns跳过item_done、30ns PASS[1]、超时；retry在25ns额外UVM_ERROR并重复取得AA。Watchdog设1000ns，异常实际时间戳未显示。
+- 实验四使用GitHub同步仓库实际执行，Guarded实测0ns连接数0、UVM_FATAL=1、UVM_ERROR=0、exit status=0；normal/disconnect完整日志待补。脚本完成不代表各模式无错。
+- 理论88/100、实验一37/50、实验三39/50，共164/200（82%）；实验二/四未作答不计分。新增28道面试题。重点复习授权、finish_item返回、start阻塞与最后比较。
+- 用户新增实验教学/完整源码/GitHub优先交付规范已写入正式计划。原VM仓库保留历史日志，新 ~/th_projects/UVM_project_sync 克隆同步成功；以后先pull再run。
+- 实验1～3课堂整理源码未与VM逐字核对、封装未独立复测；实验4保留已拉取运行版本。用户要求归档，进度11/28，下一讲Day12。
+
+---
 
 ## Day 10 实操与考核记录（2026-12-11）
 

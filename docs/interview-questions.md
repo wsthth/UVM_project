@@ -389,3 +389,118 @@
 
 **参考回答：** 如果采用句柄共享方式，不需要先 new Agent.ap。Monitor 和 Agent 各 new 一次本来产生两个对象，后续句柄赋值让 Agent.ap 指向 Monitor 的端口，原对象不再由 Agent.ap 引用。不能据此认为原对象立即销毁，UVM 内部端口代理及组件层次仍可能持有引用，留下冗余端口。需要独立端口时应保留两个对象并使用 mon.ap.connect(ap)，不混用两种模式。
 
+
+
+## Day 11 — Sequence、Sequencer、Driver 握手
+
+### Q1. Sequence、Sequencer、Driver各自职责？
+
+**参考回答：** Sequence 组织、产生激励；Sequencer 负责请求仲裁、调度及握手；Driver 获取事务并按照协议转换为信号。更换激励不必改写驱动。
+
+### Q2. Sequence 与 Transaction、Component 的区别？
+
+**参考回答：** Transaction 描述单笔数据；Sequence 是可执行 body() 的 Object，组织一系列事务；Sequencer 是 Component，属于组件树，参加 Phase 调度。
+
+### Q3. 为什么 Sequence 用 object_utils？
+
+**参考回答：** 继承 uvm_sequence（Object 体系），不是 Component；Factory 创建 Sequence 不会自动调度 body()。
+
+### Q4. 为什么 Sequencer 类通常很短？
+
+**参考回答：** 继承参数化 uvm_sequencer，父类已实现调度、仲裁和握手机制。
+
+### Q5. start_item 做什么？
+
+**参考回答：** 申请并等待 Sequencer 授权；不直接把完整事务发送给 Driver。获授权后通常立即随机化再 finish_item，不插入耗时操作。
+
+### Q6. finish_item 做什么？
+
+**参考回答：** 提交已准备的请求并等待完成握手，正常 get_next_item/item_done 模式下直到 item_done 才返回。
+
+### Q7. get_next_item 与 item_done？
+
+**参考回答：** Driver 拉取请求，缺请求时阻塞；处理完毕后调用 item_done 结束当前握手；每次成功 get_next_item 必须有对应完成确认。
+
+### Q8. req 哪里定义？
+
+**参考回答：** uvm_driver 的参数化 REQ 类型成员，继承后本例为 my_transaction 句柄。
+
+### Q9. Driver 和 Sequencer 如何连接？
+
+**参考回答：** drv.seq_item_port.connect(sqr.seq_item_export)，数据从 Sequencer 到 Driver，方法调用从 Driver 到 Sequencer。
+
+### Q10. 如何启动 Sequence？
+
+**参考回答：** Factory create 后调用 seq.start(sqr)，启动 body 等执行流程，正常结束后 start 返回；教材也可通过 default_sequence 配置自动启动。
+
+### Q11. default_sequence 和 starting_phase？
+
+**参考回答：** 教材2.4.3配置 i_agt.sqr.main_phase 的 default_sequence，由相应 phase 启动，并在 starting_phase 非空时 raise/drop；课堂显式 start，由 Test 管理 objection。
+
+### Q12. 为什么本次0ns请求、12ns获授权？
+
+**参考回答：** Driver 在 wait(rst_n) 中阻塞至12ns，之后 pull 请求触发仲裁；构造对象本身不耗仿真时间。本例实测0到12ns。
+
+### Q13. finish_item 返回是否代表 Scoreboard 已完成？
+
+**参考回答：** 不代表。实验一12ns提交、25ns item_done/finish_item 返回、30ns Scoreboard 比较；最终165ns Sequence结束，170ns最后比较。
+
+### Q14. 为何 Test 管理 Objection？
+
+**参考回答：** Driver 不掌握总激励数量，Test 控制测试流程和尾部等待；释放最后 objection 后可结束 phase 并终止未完成任务。
+
+### Q15. 为什么 seq.start 返回后仍需等待？
+
+**参考回答：** 最后请求已获完成确认，但输出采样与比较可能尚未完成。课堂用#40，工程应按协议完成、未完成事务及超时条件管理。
+
+### Q16. 本例为何每20ns发送一笔而不是10ns？
+
+**参考回答：** 驱动一个上升沿，下一上升沿撤销 valid 且 item_done，再等后一个上升沿驱动。是当前 Driver 时序设计，不是 UVM 本身必然降低吞吐。
+
+### Q17. 如何只编译一次切换激励？
+
+**参考回答：** 运行时 $value$plusargs 读取 +PATTERN=...，只改变 Sequence 生成内容；$test$plusargs 判断存在；+define 是编译时参数。
+
+### Q18. data 不跳变是否代表没有事务？
+
+**参考回答：** 不是；看 valid 和协议采样/握手。本例全0仍可有8次 valid 脉冲。
+
+### Q19. Scoreboard PASS 能证明激励符合指定模式吗？
+
+**参考回答：** 不能。参考模型来自 Input Monitor，只校验实际输入与输出映射；还需独立核对激励模式与数量。
+
+### Q20. 遗漏 item_done 有什么后果？
+
+**参考回答：** finish_item 无法返回，单一 Sequence 无法产生后续事务，Test 的 seq.start 与 drop_objection 无法正常完成。
+
+### Q21. 再次 get_next_item 但未 item_done 会怎样？
+
+**参考回答：** 违反握手约束，本例25ns实测 UVM_ERROR 'Get_next_item called twice without item_done or get in between'，再次返回AA旧数据，并非新事务；不应依赖错误后的行为。
+
+### Q22. 为什么 Skip 模式仍然 PASS[1]？
+
+**参考回答：** 第一笔数据已驱动且 DUT 接受；Monitor/SCB独立运行，30ns比较通过，与 UVM 握手是否完成无关。
+
+### Q23. 阻塞 task 会停止时钟吗？
+
+**参考回答：** 不会，仅阻塞调用进程，其他并发进程继续运行；Watchdog 在仿真时间达到设定值时可终止异常测试。
+
+### Q24. 普通 FIFO get 和 Sequencer get_next_item 区别？
+
+**参考回答：** 普通 FIFO get 取出项，不需要完成确认；get_next_item 是带完成确认的请求接口。Sequencer 本身也有不同的 get 方法，会完成相应握手，不再配对 item_done。
+
+### Q25. 为何创建组件不等于建立连接？
+
+**参考回答：** build 创建对象、组件树描述层次；connect 建立独立 TLM 调用关系。断开连接组件依然存在，但无法通过端口取得请求。
+
+### Q26. 何时检查 seq_item_port.size()？
+
+**参考回答：** 在 end_of_elaboration_phase 检查解析后的连接数，早于运行期。UVM 1.2 pull port 可允许0连接，主动检查能尽早发现漏接。
+
+### Q27. size()==1 是否保证功能正确？
+
+**参考回答：** 只证明解析出一个连接，不能证明连接对象符合设计意图、事务内容正确或测试充分。
+
+### Q28. 为什么 UVM_FATAL 之后 Shell 退出码仍可能为0？
+
+**参考回答：** UVM 默认 fatal 处理可调用 $finish，进程退出码不必为非零。Guarded 实测 UVM_FATAL=1 且 exit status=0，自动回归需解析报告及预期故障签名。
